@@ -1,11 +1,14 @@
 import os
+from collections.abc import Callable
 from unittest.mock import ANY, Mock, patch
 
 import httpx
 import pytest
 
 from galileo.projects import Projects, ProjectsAPIException, delete_project
+from galileo.resources.models.project_action import ProjectAction
 from galileo.resources.models.project_type import ProjectType
+from galileo_core.constants.request_method import RequestMethod
 
 
 @pytest.fixture(autouse=True)
@@ -15,6 +18,40 @@ def reset_env_vars() -> None:
 
 
 class TestProjects:
+    def test_get_project_decodes_current_permission_actions(self, mock_request: Callable) -> None:
+        project_id = "00000000-0000-0000-0000-000000000123"
+        permissions = [
+            ("create_run", True),
+            ("read_all_logs", True),
+            ("read_filtered_logs", False),
+            ("manage_log_views", False),
+            ("configure_rate_limit", True),
+            ("create_evaluator", True),
+            ("update_evaluator_cost_cap", False),
+        ]
+        mock_request(
+            method=RequestMethod.GET,
+            path=f"/projects/{project_id}",
+            json={
+                "id": project_id,
+                "name": "protect-test-project",
+                "type": "gen_ai",
+                "created_by": "test-user",
+                "created_by_user": {"id": "test-user", "email": "test@example.com"},
+                "runs": [],
+                "created_at": "2026-01-01T00:00:00Z",
+                "updated_at": "2026-01-01T00:00:00Z",
+                "permissions": [{"action": action, "allowed": allowed} for action, allowed in permissions],
+            },
+        )
+
+        project = Projects().get(id=project_id)
+
+        assert project is not None
+        assert isinstance(project.permissions, list)
+        assert all(isinstance(permission.action, ProjectAction) for permission in project.permissions)
+        assert [(permission.action.value, permission.allowed) for permission in project.permissions] == permissions
+
     @patch("galileo.projects.get_all_projects_projects_all_get")
     def test_get_all_projects_projects_all_get_exc(self, get_all_projects_projects_all_get) -> None:
         """Test that list raises ValueError when API call fails."""
