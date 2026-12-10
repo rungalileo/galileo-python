@@ -3,6 +3,11 @@
 
 ## Unreleased
 
+### Bug Fixes
+
+- Accept new project permission actions during project lookup. This lets Protect
+  stage creation and trace logging that resolves projects by name proceed.
+
 ### Features
 
 - **New `generated_output` field**: Add `generated_output` field to `DatasetRecord` for storing model-generated outputs separately from ground truth. This allows you to track both the expected output (ground truth) and the actual model output in the same dataset record. In the UI, this field is displayed as "Generated Output".
