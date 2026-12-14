@@ -28,6 +28,7 @@ def _get_kwargs(
     *,
     body: ListScorersRequest,
     actions: Unset | list[ScorerAction] = UNSET,
+    include_luna_validation_contract: Unset | bool = False,
     starting_token: Unset | int = 0,
     limit: Unset | int = 100,
 ) -> dict[str, Any]:
@@ -43,6 +44,8 @@ def _get_kwargs(
             json_actions.append(actions_item)
 
     params["actions"] = json_actions
+
+    params["include_luna_validation_contract"] = include_luna_validation_contract
 
     params["starting_token"] = starting_token
 
@@ -109,6 +112,7 @@ def sync_detailed(
     client: ApiClient,
     body: ListScorersRequest,
     actions: Unset | list[ScorerAction] = UNSET,
+    include_luna_validation_contract: Unset | bool = False,
     starting_token: Unset | int = 0,
     limit: Unset | int = 100,
 ) -> Response[HTTPValidationError | ListScorersResponse]:
@@ -117,6 +121,8 @@ def sync_detailed(
     Args:
         actions (Union[Unset, list[ScorerAction]]): Actions to include in the 'permissions' field
             of the scorers.
+        include_luna_validation_contract (Union[Unset, bool]): Include exact training contracts on
+            default and latest versions for Luna eligibility. Default: False.
         starting_token (Union[Unset, int]):  Default: 0.
         limit (Union[Unset, int]):  Default: 100.
         body (ListScorersRequest):
@@ -130,7 +136,13 @@ def sync_detailed(
     -------
         Response[Union[HTTPValidationError, ListScorersResponse]]
     """
-    kwargs = _get_kwargs(body=body, actions=actions, starting_token=starting_token, limit=limit)
+    kwargs = _get_kwargs(
+        body=body,
+        actions=actions,
+        include_luna_validation_contract=include_luna_validation_contract,
+        starting_token=starting_token,
+        limit=limit,
+    )
 
     response = client.request(**kwargs)
 
@@ -142,6 +154,7 @@ def sync(
     client: ApiClient,
     body: ListScorersRequest,
     actions: Unset | list[ScorerAction] = UNSET,
+    include_luna_validation_contract: Unset | bool = False,
     starting_token: Unset | int = 0,
     limit: Unset | int = 100,
 ) -> HTTPValidationError | ListScorersResponse | None:
@@ -150,6 +163,8 @@ def sync(
     Args:
         actions (Union[Unset, list[ScorerAction]]): Actions to include in the 'permissions' field
             of the scorers.
+        include_luna_validation_contract (Union[Unset, bool]): Include exact training contracts on
+            default and latest versions for Luna eligibility. Default: False.
         starting_token (Union[Unset, int]):  Default: 0.
         limit (Union[Unset, int]):  Default: 100.
         body (ListScorersRequest):
@@ -163,7 +178,14 @@ def sync(
     -------
         Union[HTTPValidationError, ListScorersResponse]
     """
-    return sync_detailed(client=client, body=body, actions=actions, starting_token=starting_token, limit=limit).parsed
+    return sync_detailed(
+        client=client,
+        body=body,
+        actions=actions,
+        include_luna_validation_contract=include_luna_validation_contract,
+        starting_token=starting_token,
+        limit=limit,
+    ).parsed
 
 
 async def asyncio_detailed(
@@ -171,6 +193,7 @@ async def asyncio_detailed(
     client: ApiClient,
     body: ListScorersRequest,
     actions: Unset | list[ScorerAction] = UNSET,
+    include_luna_validation_contract: Unset | bool = False,
     starting_token: Unset | int = 0,
     limit: Unset | int = 100,
 ) -> Response[HTTPValidationError | ListScorersResponse]:
@@ -179,6 +202,8 @@ async def asyncio_detailed(
     Args:
         actions (Union[Unset, list[ScorerAction]]): Actions to include in the 'permissions' field
             of the scorers.
+        include_luna_validation_contract (Union[Unset, bool]): Include exact training contracts on
+            default and latest versions for Luna eligibility. Default: False.
         starting_token (Union[Unset, int]):  Default: 0.
         limit (Union[Unset, int]):  Default: 100.
         body (ListScorersRequest):
@@ -192,7 +217,13 @@ async def asyncio_detailed(
     -------
         Response[Union[HTTPValidationError, ListScorersResponse]]
     """
-    kwargs = _get_kwargs(body=body, actions=actions, starting_token=starting_token, limit=limit)
+    kwargs = _get_kwargs(
+        body=body,
+        actions=actions,
+        include_luna_validation_contract=include_luna_validation_contract,
+        starting_token=starting_token,
+        limit=limit,
+    )
 
     response = await client.arequest(**kwargs)
 
@@ -204,6 +235,7 @@ async def asyncio(
     client: ApiClient,
     body: ListScorersRequest,
     actions: Unset | list[ScorerAction] = UNSET,
+    include_luna_validation_contract: Unset | bool = False,
     starting_token: Unset | int = 0,
     limit: Unset | int = 100,
 ) -> HTTPValidationError | ListScorersResponse | None:
@@ -212,6 +244,8 @@ async def asyncio(
     Args:
         actions (Union[Unset, list[ScorerAction]]): Actions to include in the 'permissions' field
             of the scorers.
+        include_luna_validation_contract (Union[Unset, bool]): Include exact training contracts on
+            default and latest versions for Luna eligibility. Default: False.
         starting_token (Union[Unset, int]):  Default: 0.
         limit (Union[Unset, int]):  Default: 100.
         body (ListScorersRequest):
@@ -226,5 +260,12 @@ async def asyncio(
         Union[HTTPValidationError, ListScorersResponse]
     """
     return (
-        await asyncio_detailed(client=client, body=body, actions=actions, starting_token=starting_token, limit=limit)
+        await asyncio_detailed(
+            client=client,
+            body=body,
+            actions=actions,
+            include_luna_validation_contract=include_luna_validation_contract,
+            starting_token=starting_token,
+            limit=limit,
+        )
     ).parsed

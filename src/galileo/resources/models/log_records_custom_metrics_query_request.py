@@ -31,6 +31,7 @@ class LogRecordsCustomMetricsQueryRequest:
         log_stream_id (Union[None, Unset, str]): Log stream id associated with the traces.
         experiment_id (Union[None, Unset, str]): Experiment id associated with the traces.
         metrics_testing_id (Union[None, Unset, str]): Metrics testing id associated with the traces.
+        access_view_id (Union[None, Unset, str]): Assigned log view for restricted access.
         filter_tree (Union['AndNodeLogRecordsFilter', 'FilterLeafLogRecordsFilter', 'NotNodeLogRecordsFilter',
             'OrNodeLogRecordsFilter', None, Unset]): Filter expression tree for complex filtering
         interval_minutes (Union[Unset, int]): Time interval in minutes for bucketing Default: 5.
@@ -43,6 +44,7 @@ class LogRecordsCustomMetricsQueryRequest:
     log_stream_id: None | Unset | str = UNSET
     experiment_id: None | Unset | str = UNSET
     metrics_testing_id: None | Unset | str = UNSET
+    access_view_id: None | Unset | str = UNSET
     filter_tree: Union[
         "AndNodeLogRecordsFilter",
         "FilterLeafLogRecordsFilter",
@@ -79,6 +81,9 @@ class LogRecordsCustomMetricsQueryRequest:
         metrics_testing_id: None | Unset | str
         metrics_testing_id = UNSET if isinstance(self.metrics_testing_id, Unset) else self.metrics_testing_id
 
+        access_view_id: None | Unset | str
+        access_view_id = UNSET if isinstance(self.access_view_id, Unset) else self.access_view_id
+
         filter_tree: None | Unset | dict[str, Any]
         if isinstance(self.filter_tree, Unset):
             filter_tree = UNSET
@@ -104,6 +109,8 @@ class LogRecordsCustomMetricsQueryRequest:
             field_dict["experiment_id"] = experiment_id
         if metrics_testing_id is not UNSET:
             field_dict["metrics_testing_id"] = metrics_testing_id
+        if access_view_id is not UNSET:
+            field_dict["access_view_id"] = access_view_id
         if filter_tree is not UNSET:
             field_dict["filter_tree"] = filter_tree
         if interval_minutes is not UNSET:
@@ -159,6 +166,15 @@ class LogRecordsCustomMetricsQueryRequest:
             return cast(None | Unset | str, data)
 
         metrics_testing_id = _parse_metrics_testing_id(d.pop("metrics_testing_id", UNSET))
+
+        def _parse_access_view_id(data: object) -> None | Unset | str:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | Unset | str, data)
+
+        access_view_id = _parse_access_view_id(d.pop("access_view_id", UNSET))
 
         def _parse_filter_tree(
             data: object,
@@ -234,6 +250,7 @@ class LogRecordsCustomMetricsQueryRequest:
             log_stream_id=log_stream_id,
             experiment_id=experiment_id,
             metrics_testing_id=metrics_testing_id,
+            access_view_id=access_view_id,
             filter_tree=filter_tree,
             interval_minutes=interval_minutes,
             group_by=group_by,

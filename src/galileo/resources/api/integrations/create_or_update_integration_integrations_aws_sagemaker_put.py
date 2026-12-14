@@ -81,7 +81,15 @@ def sync_detailed(
 ) -> Response[HTTPValidationError | IntegrationDB]:
     """Create or update AWS SageMaker integration.
 
-     Create or update an AWS integration for this user from Galileo.
+     Create or update an AWS SageMaker integration for the caller.
+
+    Args:
+        ctx: Async request context supplying the read session and current user.
+        integration: Provider credentials and provider-specific configuration.
+
+    Returns
+    -------
+        The stored integration, without its secret columns.
 
     Args:
         body (AwsSageMakerIntegrationCreate):
@@ -105,7 +113,15 @@ def sync_detailed(
 def sync(*, client: ApiClient, body: AwsSageMakerIntegrationCreate) -> HTTPValidationError | IntegrationDB | None:
     """Create or update AWS SageMaker integration.
 
-     Create or update an AWS integration for this user from Galileo.
+     Create or update an AWS SageMaker integration for the caller.
+
+    Args:
+        ctx: Async request context supplying the read session and current user.
+        integration: Provider credentials and provider-specific configuration.
+
+    Returns
+    -------
+        The stored integration, without its secret columns.
 
     Args:
         body (AwsSageMakerIntegrationCreate):
@@ -127,7 +143,15 @@ async def asyncio_detailed(
 ) -> Response[HTTPValidationError | IntegrationDB]:
     """Create or update AWS SageMaker integration.
 
-     Create or update an AWS integration for this user from Galileo.
+     Create or update an AWS SageMaker integration for the caller.
+
+    Args:
+        ctx: Async request context supplying the read session and current user.
+        integration: Provider credentials and provider-specific configuration.
+
+    Returns
+    -------
+        The stored integration, without its secret columns.
 
     Args:
         body (AwsSageMakerIntegrationCreate):
@@ -153,7 +177,15 @@ async def asyncio(
 ) -> HTTPValidationError | IntegrationDB | None:
     """Create or update AWS SageMaker integration.
 
-     Create or update an AWS integration for this user from Galileo.
+     Create or update an AWS SageMaker integration for the caller.
+
+    Args:
+        ctx: Async request context supplying the read session and current user.
+        integration: Provider credentials and provider-specific configuration.
+
+    Returns
+    -------
+        The stored integration, without its secret columns.
 
     Args:
         body (AwsSageMakerIntegrationCreate):

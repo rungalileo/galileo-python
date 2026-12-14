@@ -17,17 +17,29 @@ from galileo_core.constants.request_method import RequestMethod
 from galileo_core.helpers.api_client import ApiClient
 
 from ... import errors
-from ...models.extended_session_record_with_children import ExtendedSessionRecordWithChildren
 from ...models.http_validation_error import HTTPValidationError
 from ...types import UNSET, Response, Unset
 
 
-def _get_kwargs(project_id: str, session_id: str, *, include_presigned_urls: Unset | bool = False) -> dict[str, Any]:
+def _get_kwargs(
+    project_id: str,
+    session_id: str,
+    *,
+    include_presigned_urls: Unset | bool = False,
+    access_view_id: None | Unset | str = UNSET,
+    include_redacted_io: Unset | bool = True,
+) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
     params: dict[str, Any] = {}
 
     params["include_presigned_urls"] = include_presigned_urls
+
+    json_access_view_id: None | Unset | str
+    json_access_view_id = UNSET if isinstance(access_view_id, Unset) else access_view_id
+    params["access_view_id"] = json_access_view_id
+
+    params["include_redacted_io"] = include_redacted_io
 
     params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
@@ -44,12 +56,7 @@ def _get_kwargs(project_id: str, session_id: str, *, include_presigned_urls: Uns
     return _kwargs
 
 
-def _parse_response(
-    *, client: ApiClient, response: httpx.Response
-) -> ExtendedSessionRecordWithChildren | HTTPValidationError:
-    if response.status_code == 200:
-        return ExtendedSessionRecordWithChildren.from_dict(response.json())
-
+def _parse_response(*, client: ApiClient, response: httpx.Response) -> HTTPValidationError:
     if response.status_code == 422:
         return HTTPValidationError.from_dict(response.json())
 
@@ -71,9 +78,7 @@ def _parse_response(
     raise errors.UnexpectedStatus(response.status_code, response.content)
 
 
-def _build_response(
-    *, client: ApiClient, response: httpx.Response
-) -> Response[ExtendedSessionRecordWithChildren | HTTPValidationError]:
+def _build_response(*, client: ApiClient, response: httpx.Response) -> Response[HTTPValidationError]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -83,14 +88,25 @@ def _build_response(
 
 
 def sync_detailed(
-    project_id: str, session_id: str, *, client: ApiClient, include_presigned_urls: Unset | bool = False
-) -> Response[ExtendedSessionRecordWithChildren | HTTPValidationError]:
+    project_id: str,
+    session_id: str,
+    *,
+    client: ApiClient,
+    include_presigned_urls: Unset | bool = False,
+    access_view_id: None | Unset | str = UNSET,
+    include_redacted_io: Unset | bool = True,
+) -> Response[HTTPValidationError]:
     """Get Session.
 
     Args:
         project_id (str):
         session_id (str):
         include_presigned_urls (Union[Unset, bool]):  Default: False.
+        access_view_id (Union[None, Unset, str]):
+        include_redacted_io (Union[Unset, bool]): If False, omit the `redacted_input` and
+            `redacted_output` fields from the response. When redaction is active these hold the same
+            text already returned in `input`/`output`, so clients that do not read them can halve the
+            payload. This does not change whether redaction is applied. Default: True.
 
     Raises
     ------
@@ -99,9 +115,15 @@ def sync_detailed(
 
     Returns
     -------
-        Response[Union[ExtendedSessionRecordWithChildren, HTTPValidationError]]
+        Response[HTTPValidationError]
     """
-    kwargs = _get_kwargs(project_id=project_id, session_id=session_id, include_presigned_urls=include_presigned_urls)
+    kwargs = _get_kwargs(
+        project_id=project_id,
+        session_id=session_id,
+        include_presigned_urls=include_presigned_urls,
+        access_view_id=access_view_id,
+        include_redacted_io=include_redacted_io,
+    )
 
     response = client.request(**kwargs)
 
@@ -109,14 +131,25 @@ def sync_detailed(
 
 
 def sync(
-    project_id: str, session_id: str, *, client: ApiClient, include_presigned_urls: Unset | bool = False
-) -> ExtendedSessionRecordWithChildren | HTTPValidationError | None:
+    project_id: str,
+    session_id: str,
+    *,
+    client: ApiClient,
+    include_presigned_urls: Unset | bool = False,
+    access_view_id: None | Unset | str = UNSET,
+    include_redacted_io: Unset | bool = True,
+) -> HTTPValidationError | None:
     """Get Session.
 
     Args:
         project_id (str):
         session_id (str):
         include_presigned_urls (Union[Unset, bool]):  Default: False.
+        access_view_id (Union[None, Unset, str]):
+        include_redacted_io (Union[Unset, bool]): If False, omit the `redacted_input` and
+            `redacted_output` fields from the response. When redaction is active these hold the same
+            text already returned in `input`/`output`, so clients that do not read them can halve the
+            payload. This does not change whether redaction is applied. Default: True.
 
     Raises
     ------
@@ -125,22 +158,38 @@ def sync(
 
     Returns
     -------
-        Union[ExtendedSessionRecordWithChildren, HTTPValidationError]
+        HTTPValidationError
     """
     return sync_detailed(
-        project_id=project_id, session_id=session_id, client=client, include_presigned_urls=include_presigned_urls
+        project_id=project_id,
+        session_id=session_id,
+        client=client,
+        include_presigned_urls=include_presigned_urls,
+        access_view_id=access_view_id,
+        include_redacted_io=include_redacted_io,
     ).parsed
 
 
 async def asyncio_detailed(
-    project_id: str, session_id: str, *, client: ApiClient, include_presigned_urls: Unset | bool = False
-) -> Response[ExtendedSessionRecordWithChildren | HTTPValidationError]:
+    project_id: str,
+    session_id: str,
+    *,
+    client: ApiClient,
+    include_presigned_urls: Unset | bool = False,
+    access_view_id: None | Unset | str = UNSET,
+    include_redacted_io: Unset | bool = True,
+) -> Response[HTTPValidationError]:
     """Get Session.
 
     Args:
         project_id (str):
         session_id (str):
         include_presigned_urls (Union[Unset, bool]):  Default: False.
+        access_view_id (Union[None, Unset, str]):
+        include_redacted_io (Union[Unset, bool]): If False, omit the `redacted_input` and
+            `redacted_output` fields from the response. When redaction is active these hold the same
+            text already returned in `input`/`output`, so clients that do not read them can halve the
+            payload. This does not change whether redaction is applied. Default: True.
 
     Raises
     ------
@@ -149,9 +198,15 @@ async def asyncio_detailed(
 
     Returns
     -------
-        Response[Union[ExtendedSessionRecordWithChildren, HTTPValidationError]]
+        Response[HTTPValidationError]
     """
-    kwargs = _get_kwargs(project_id=project_id, session_id=session_id, include_presigned_urls=include_presigned_urls)
+    kwargs = _get_kwargs(
+        project_id=project_id,
+        session_id=session_id,
+        include_presigned_urls=include_presigned_urls,
+        access_view_id=access_view_id,
+        include_redacted_io=include_redacted_io,
+    )
 
     response = await client.arequest(**kwargs)
 
@@ -159,14 +214,25 @@ async def asyncio_detailed(
 
 
 async def asyncio(
-    project_id: str, session_id: str, *, client: ApiClient, include_presigned_urls: Unset | bool = False
-) -> ExtendedSessionRecordWithChildren | HTTPValidationError | None:
+    project_id: str,
+    session_id: str,
+    *,
+    client: ApiClient,
+    include_presigned_urls: Unset | bool = False,
+    access_view_id: None | Unset | str = UNSET,
+    include_redacted_io: Unset | bool = True,
+) -> HTTPValidationError | None:
     """Get Session.
 
     Args:
         project_id (str):
         session_id (str):
         include_presigned_urls (Union[Unset, bool]):  Default: False.
+        access_view_id (Union[None, Unset, str]):
+        include_redacted_io (Union[Unset, bool]): If False, omit the `redacted_input` and
+            `redacted_output` fields from the response. When redaction is active these hold the same
+            text already returned in `input`/`output`, so clients that do not read them can halve the
+            payload. This does not change whether redaction is applied. Default: True.
 
     Raises
     ------
@@ -175,10 +241,15 @@ async def asyncio(
 
     Returns
     -------
-        Union[ExtendedSessionRecordWithChildren, HTTPValidationError]
+        HTTPValidationError
     """
     return (
         await asyncio_detailed(
-            project_id=project_id, session_id=session_id, client=client, include_presigned_urls=include_presigned_urls
+            project_id=project_id,
+            session_id=session_id,
+            client=client,
+            include_presigned_urls=include_presigned_urls,
+            access_view_id=access_view_id,
+            include_redacted_io=include_redacted_io,
         )
     ).parsed

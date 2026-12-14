@@ -73,6 +73,8 @@ def _build_response(*, client: ApiClient, response: httpx.Response) -> Response[
 def sync_detailed(*, client: ApiClient) -> Response[list["CollaboratorRoleInfo"]]:
     """Get Collaborator Roles.
 
+     List the collaborator roles that can be assigned on a project.
+
     Raises
     ------
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -92,6 +94,8 @@ def sync_detailed(*, client: ApiClient) -> Response[list["CollaboratorRoleInfo"]
 def sync(*, client: ApiClient) -> list["CollaboratorRoleInfo"] | None:
     """Get Collaborator Roles.
 
+     List the collaborator roles that can be assigned on a project.
+
     Raises
     ------
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -106,6 +110,8 @@ def sync(*, client: ApiClient) -> list["CollaboratorRoleInfo"] | None:
 
 async def asyncio_detailed(*, client: ApiClient) -> Response[list["CollaboratorRoleInfo"]]:
     """Get Collaborator Roles.
+
+     List the collaborator roles that can be assigned on a project.
 
     Raises
     ------
@@ -125,6 +131,8 @@ async def asyncio_detailed(*, client: ApiClient) -> Response[list["CollaboratorR
 
 async def asyncio(*, client: ApiClient) -> list["CollaboratorRoleInfo"] | None:
     """Get Collaborator Roles.
+
+     List the collaborator roles that can be assigned on a project.
 
     Raises
     ------

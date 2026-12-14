@@ -1,6 +1,6 @@
 import datetime
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar, Union, cast
+from typing import TYPE_CHECKING, Any, Literal, TypeVar, Union, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -16,13 +16,14 @@ from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
     from ..models.base_metric_roll_up_config_db import BaseMetricRollUpConfigDB
-    from ..models.base_scorer_version_db import BaseScorerVersionDB
     from ..models.metric_color_picker_boolean import MetricColorPickerBoolean
     from ..models.metric_color_picker_categorical import MetricColorPickerCategorical
     from ..models.metric_color_picker_multi_label import MetricColorPickerMultiLabel
     from ..models.metric_color_picker_numeric import MetricColorPickerNumeric
     from ..models.permission import Permission
+    from ..models.scorer_catalog_version_response import ScorerCatalogVersionResponse
     from ..models.scorer_defaults import ScorerDefaults
+    from ..models.scorer_invocation_config import ScorerInvocationConfig
     from ..models.scorer_scope_project_ref import ScorerScopeProjectRef
 
 
@@ -39,12 +40,15 @@ class ScorerResponse:
         scorer_type (ScorerTypes):
         tags (list[str]):
         permissions (Union[Unset, list['Permission']]):
+        label (Union[None, Unset, str]):  Default: ''.
         defaults (Union['ScorerDefaults', None, Unset]):
-        latest_version (Union['BaseScorerVersionDB', None, Unset]):
+        invocation (Union['ScorerInvocationConfig', None, Unset]): Intrinsic metadata for invoking this scorer directly
+            with query and response inputs.
+        latest_version (Union['ScorerCatalogVersionResponse', None, Unset]):
         model_type (Union[ModelType, None, Unset]):
         ground_truth (Union[None, Unset, bool]):
         default_version_id (Union[None, Unset, str]):
-        default_version (Union['BaseScorerVersionDB', None, Unset]):
+        default_version (Union['ScorerCatalogVersionResponse', None, Unset]):
         user_prompt (Union[None, Unset, str]):
         scoreable_node_types (Union[None, Unset, list[str]]):
         output_type (Union[None, OutputTypeEnum, Unset]):
@@ -55,7 +59,7 @@ class ScorerResponse:
         deprecated (Union[None, Unset, bool]):
         roll_up_method (Union[None, RollUpMethodDisplayOptions, Unset]):
         roll_up_config (Union['BaseMetricRollUpConfigDB', None, Unset]):
-        label (Union[None, Unset, str]):  Default: ''.
+        registration_origin (Union[Literal['luna_studio'], None, Unset]):
         included_fields (Union[Unset, list[str]]): Fields that can be used in the scorer to configure it. i.e. model,
             num_judges, etc. This enables the ui to know which fields a user can configure when they're setting a scorer
         description (Union[None, Unset, str]):
@@ -68,6 +72,7 @@ class ScorerResponse:
         metric_name (Union[None, Unset, str]):
         is_global (Union[Unset, bool]):  Default: False.
         scope_projects (Union[Unset, list['ScorerScopeProjectRef']]):
+        projects_used (Union[Unset, list['ScorerScopeProjectRef']]):
     """
 
     id: str
@@ -75,12 +80,14 @@ class ScorerResponse:
     scorer_type: ScorerTypes
     tags: list[str]
     permissions: Unset | list["Permission"] = UNSET
+    label: None | Unset | str = ""
     defaults: Union["ScorerDefaults", None, Unset] = UNSET
-    latest_version: Union["BaseScorerVersionDB", None, Unset] = UNSET
+    invocation: Union["ScorerInvocationConfig", None, Unset] = UNSET
+    latest_version: Union["ScorerCatalogVersionResponse", None, Unset] = UNSET
     model_type: ModelType | None | Unset = UNSET
     ground_truth: None | Unset | bool = UNSET
     default_version_id: None | Unset | str = UNSET
-    default_version: Union["BaseScorerVersionDB", None, Unset] = UNSET
+    default_version: Union["ScorerCatalogVersionResponse", None, Unset] = UNSET
     user_prompt: None | Unset | str = UNSET
     scoreable_node_types: None | Unset | list[str] = UNSET
     output_type: None | OutputTypeEnum | Unset = UNSET
@@ -91,7 +98,7 @@ class ScorerResponse:
     deprecated: None | Unset | bool = UNSET
     roll_up_method: None | RollUpMethodDisplayOptions | Unset = UNSET
     roll_up_config: Union["BaseMetricRollUpConfigDB", None, Unset] = UNSET
-    label: None | Unset | str = ""
+    registration_origin: Literal["luna_studio"] | None | Unset = UNSET
     included_fields: Unset | list[str] = UNSET
     description: None | Unset | str = UNSET
     created_by: None | Unset | str = UNSET
@@ -109,16 +116,18 @@ class ScorerResponse:
     metric_name: None | Unset | str = UNSET
     is_global: Unset | bool = False
     scope_projects: Unset | list["ScorerScopeProjectRef"] = UNSET
+    projects_used: Unset | list["ScorerScopeProjectRef"] = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.base_metric_roll_up_config_db import BaseMetricRollUpConfigDB
-        from ..models.base_scorer_version_db import BaseScorerVersionDB
         from ..models.metric_color_picker_boolean import MetricColorPickerBoolean
         from ..models.metric_color_picker_categorical import MetricColorPickerCategorical
         from ..models.metric_color_picker_multi_label import MetricColorPickerMultiLabel
         from ..models.metric_color_picker_numeric import MetricColorPickerNumeric
+        from ..models.scorer_catalog_version_response import ScorerCatalogVersionResponse
         from ..models.scorer_defaults import ScorerDefaults
+        from ..models.scorer_invocation_config import ScorerInvocationConfig
 
         id = self.id
 
@@ -135,6 +144,9 @@ class ScorerResponse:
                 permissions_item = permissions_item_data.to_dict()
                 permissions.append(permissions_item)
 
+        label: None | Unset | str
+        label = UNSET if isinstance(self.label, Unset) else self.label
+
         defaults: None | Unset | dict[str, Any]
         if isinstance(self.defaults, Unset):
             defaults = UNSET
@@ -143,10 +155,18 @@ class ScorerResponse:
         else:
             defaults = self.defaults
 
+        invocation: None | Unset | dict[str, Any]
+        if isinstance(self.invocation, Unset):
+            invocation = UNSET
+        elif isinstance(self.invocation, ScorerInvocationConfig):
+            invocation = self.invocation.to_dict()
+        else:
+            invocation = self.invocation
+
         latest_version: None | Unset | dict[str, Any]
         if isinstance(self.latest_version, Unset):
             latest_version = UNSET
-        elif isinstance(self.latest_version, BaseScorerVersionDB):
+        elif isinstance(self.latest_version, ScorerCatalogVersionResponse):
             latest_version = self.latest_version.to_dict()
         else:
             latest_version = self.latest_version
@@ -168,7 +188,7 @@ class ScorerResponse:
         default_version: None | Unset | dict[str, Any]
         if isinstance(self.default_version, Unset):
             default_version = UNSET
-        elif isinstance(self.default_version, BaseScorerVersionDB):
+        elif isinstance(self.default_version, ScorerCatalogVersionResponse):
             default_version = self.default_version.to_dict()
         else:
             default_version = self.default_version
@@ -250,8 +270,8 @@ class ScorerResponse:
         else:
             roll_up_config = self.roll_up_config
 
-        label: None | Unset | str
-        label = UNSET if isinstance(self.label, Unset) else self.label
+        registration_origin: Literal["luna_studio"] | None | Unset
+        registration_origin = UNSET if isinstance(self.registration_origin, Unset) else self.registration_origin
 
         included_fields: Unset | list[str] = UNSET
         if not isinstance(self.included_fields, Unset):
@@ -313,13 +333,24 @@ class ScorerResponse:
                 scope_projects_item = scope_projects_item_data.to_dict()
                 scope_projects.append(scope_projects_item)
 
+        projects_used: Unset | list[dict[str, Any]] = UNSET
+        if not isinstance(self.projects_used, Unset):
+            projects_used = []
+            for projects_used_item_data in self.projects_used:
+                projects_used_item = projects_used_item_data.to_dict()
+                projects_used.append(projects_used_item)
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update({"id": id, "name": name, "scorer_type": scorer_type, "tags": tags})
         if permissions is not UNSET:
             field_dict["permissions"] = permissions
+        if label is not UNSET:
+            field_dict["label"] = label
         if defaults is not UNSET:
             field_dict["defaults"] = defaults
+        if invocation is not UNSET:
+            field_dict["invocation"] = invocation
         if latest_version is not UNSET:
             field_dict["latest_version"] = latest_version
         if model_type is not UNSET:
@@ -350,8 +381,8 @@ class ScorerResponse:
             field_dict["roll_up_method"] = roll_up_method
         if roll_up_config is not UNSET:
             field_dict["roll_up_config"] = roll_up_config
-        if label is not UNSET:
-            field_dict["label"] = label
+        if registration_origin is not UNSET:
+            field_dict["registration_origin"] = registration_origin
         if included_fields is not UNSET:
             field_dict["included_fields"] = included_fields
         if description is not UNSET:
@@ -372,19 +403,22 @@ class ScorerResponse:
             field_dict["is_global"] = is_global
         if scope_projects is not UNSET:
             field_dict["scope_projects"] = scope_projects
+        if projects_used is not UNSET:
+            field_dict["projects_used"] = projects_used
 
         return field_dict
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.base_metric_roll_up_config_db import BaseMetricRollUpConfigDB
-        from ..models.base_scorer_version_db import BaseScorerVersionDB
         from ..models.metric_color_picker_boolean import MetricColorPickerBoolean
         from ..models.metric_color_picker_categorical import MetricColorPickerCategorical
         from ..models.metric_color_picker_multi_label import MetricColorPickerMultiLabel
         from ..models.metric_color_picker_numeric import MetricColorPickerNumeric
         from ..models.permission import Permission
+        from ..models.scorer_catalog_version_response import ScorerCatalogVersionResponse
         from ..models.scorer_defaults import ScorerDefaults
+        from ..models.scorer_invocation_config import ScorerInvocationConfig
         from ..models.scorer_scope_project_ref import ScorerScopeProjectRef
 
         d = dict(src_dict)
@@ -403,6 +437,15 @@ class ScorerResponse:
 
             permissions.append(permissions_item)
 
+        def _parse_label(data: object) -> None | Unset | str:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | Unset | str, data)
+
+        label = _parse_label(d.pop("label", UNSET))
+
         def _parse_defaults(data: object) -> Union["ScorerDefaults", None, Unset]:
             if data is None:
                 return data
@@ -419,7 +462,7 @@ class ScorerResponse:
 
         defaults = _parse_defaults(d.pop("defaults", UNSET))
 
-        def _parse_latest_version(data: object) -> Union["BaseScorerVersionDB", None, Unset]:
+        def _parse_invocation(data: object) -> Union["ScorerInvocationConfig", None, Unset]:
             if data is None:
                 return data
             if isinstance(data, Unset):
@@ -427,11 +470,27 @@ class ScorerResponse:
             try:
                 if not isinstance(data, dict):
                     raise TypeError()
-                return BaseScorerVersionDB.from_dict(data)
+                return ScorerInvocationConfig.from_dict(data)
 
             except:  # noqa: E722
                 pass
-            return cast(Union["BaseScorerVersionDB", None, Unset], data)
+            return cast(Union["ScorerInvocationConfig", None, Unset], data)
+
+        invocation = _parse_invocation(d.pop("invocation", UNSET))
+
+        def _parse_latest_version(data: object) -> Union["ScorerCatalogVersionResponse", None, Unset]:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                return ScorerCatalogVersionResponse.from_dict(data)
+
+            except:  # noqa: E722
+                pass
+            return cast(Union["ScorerCatalogVersionResponse", None, Unset], data)
 
         latest_version = _parse_latest_version(d.pop("latest_version", UNSET))
 
@@ -469,7 +528,7 @@ class ScorerResponse:
 
         default_version_id = _parse_default_version_id(d.pop("default_version_id", UNSET))
 
-        def _parse_default_version(data: object) -> Union["BaseScorerVersionDB", None, Unset]:
+        def _parse_default_version(data: object) -> Union["ScorerCatalogVersionResponse", None, Unset]:
             if data is None:
                 return data
             if isinstance(data, Unset):
@@ -477,11 +536,11 @@ class ScorerResponse:
             try:
                 if not isinstance(data, dict):
                     raise TypeError()
-                return BaseScorerVersionDB.from_dict(data)
+                return ScorerCatalogVersionResponse.from_dict(data)
 
             except:  # noqa: E722
                 pass
-            return cast(Union["BaseScorerVersionDB", None, Unset], data)
+            return cast(Union["ScorerCatalogVersionResponse", None, Unset], data)
 
         default_version = _parse_default_version(d.pop("default_version", UNSET))
 
@@ -637,14 +696,20 @@ class ScorerResponse:
 
         roll_up_config = _parse_roll_up_config(d.pop("roll_up_config", UNSET))
 
-        def _parse_label(data: object) -> None | Unset | str:
+        def _parse_registration_origin(data: object) -> Literal["luna_studio"] | None | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
                 return data
-            return cast(None | Unset | str, data)
+            registration_origin_type_0 = cast(Literal["luna_studio"], data)
+            if registration_origin_type_0 != "luna_studio":
+                raise ValueError(
+                    f"registration_origin_type_0 must match const 'luna_studio', got '{registration_origin_type_0}'"
+                )
+            return registration_origin_type_0
+            return cast(Literal["luna_studio"] | None | Unset, data)
 
-        label = _parse_label(d.pop("label", UNSET))
+        registration_origin = _parse_registration_origin(d.pop("registration_origin", UNSET))
 
         included_fields = cast(list[str], d.pop("included_fields", UNSET))
 
@@ -788,13 +853,22 @@ class ScorerResponse:
 
             scope_projects.append(scope_projects_item)
 
+        projects_used = []
+        _projects_used = d.pop("projects_used", UNSET)
+        for projects_used_item_data in _projects_used or []:
+            projects_used_item = ScorerScopeProjectRef.from_dict(projects_used_item_data)
+
+            projects_used.append(projects_used_item)
+
         scorer_response = cls(
             id=id,
             name=name,
             scorer_type=scorer_type,
             tags=tags,
             permissions=permissions,
+            label=label,
             defaults=defaults,
+            invocation=invocation,
             latest_version=latest_version,
             model_type=model_type,
             ground_truth=ground_truth,
@@ -810,7 +884,7 @@ class ScorerResponse:
             deprecated=deprecated,
             roll_up_method=roll_up_method,
             roll_up_config=roll_up_config,
-            label=label,
+            registration_origin=registration_origin,
             included_fields=included_fields,
             description=description,
             created_by=created_by,
@@ -821,6 +895,7 @@ class ScorerResponse:
             metric_name=metric_name,
             is_global=is_global,
             scope_projects=scope_projects,
+            projects_used=projects_used,
         )
 
         scorer_response.additional_properties = d

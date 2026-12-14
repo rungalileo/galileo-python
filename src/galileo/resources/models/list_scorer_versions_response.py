@@ -7,7 +7,7 @@ from attrs import field as _attrs_field
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
-    from ..models.base_scorer_version_response import BaseScorerVersionResponse
+    from ..models.scorer_version_list_item import ScorerVersionListItem
 
 
 T = TypeVar("T", bound="ListScorerVersionsResponse")
@@ -22,14 +22,14 @@ class ListScorerVersionsResponse:
         limit (Union[Unset, int]):  Default: 100.
         paginated (Union[Unset, bool]):  Default: False.
         next_starting_token (Union[None, Unset, int]):
-        versions (Union[Unset, list['BaseScorerVersionResponse']]):
+        versions (Union[Unset, list['ScorerVersionListItem']]):
     """
 
     starting_token: Unset | int = 0
     limit: Unset | int = 100
     paginated: Unset | bool = False
     next_starting_token: None | Unset | int = UNSET
-    versions: Unset | list["BaseScorerVersionResponse"] = UNSET
+    versions: Unset | list["ScorerVersionListItem"] = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -67,7 +67,7 @@ class ListScorerVersionsResponse:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.base_scorer_version_response import BaseScorerVersionResponse
+        from ..models.scorer_version_list_item import ScorerVersionListItem
 
         d = dict(src_dict)
         starting_token = d.pop("starting_token", UNSET)
@@ -88,7 +88,7 @@ class ListScorerVersionsResponse:
         versions = []
         _versions = d.pop("versions", UNSET)
         for versions_item_data in _versions or []:
-            versions_item = BaseScorerVersionResponse.from_dict(versions_item_data)
+            versions_item = ScorerVersionListItem.from_dict(versions_item_data)
 
             versions.append(versions_item)
 

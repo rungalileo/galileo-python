@@ -18,6 +18,7 @@ from galileo_core.helpers.api_client import ApiClient
 
 from ... import errors
 from ...models.http_validation_error import HTTPValidationError
+from ...models.metric_settings_conflict_response import MetricSettingsConflictResponse
 from ...models.metric_settings_request import MetricSettingsRequest
 from ...models.metric_settings_response import MetricSettingsResponse
 from ...types import Response
@@ -43,9 +44,14 @@ def _get_kwargs(project_id: str, log_stream_id: str, *, body: MetricSettingsRequ
     return _kwargs
 
 
-def _parse_response(*, client: ApiClient, response: httpx.Response) -> HTTPValidationError | MetricSettingsResponse:
+def _parse_response(
+    *, client: ApiClient, response: httpx.Response
+) -> HTTPValidationError | MetricSettingsConflictResponse | MetricSettingsResponse:
     if response.status_code == 200:
         return MetricSettingsResponse.from_dict(response.json())
+
+    if response.status_code == 409:
+        return MetricSettingsConflictResponse.from_dict(response.json())
 
     if response.status_code == 422:
         return HTTPValidationError.from_dict(response.json())
@@ -70,7 +76,7 @@ def _parse_response(*, client: ApiClient, response: httpx.Response) -> HTTPValid
 
 def _build_response(
     *, client: ApiClient, response: httpx.Response
-) -> Response[HTTPValidationError | MetricSettingsResponse]:
+) -> Response[HTTPValidationError | MetricSettingsConflictResponse | MetricSettingsResponse]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -81,7 +87,7 @@ def _build_response(
 
 def sync_detailed(
     project_id: str, log_stream_id: str, *, client: ApiClient, body: MetricSettingsRequest
-) -> Response[HTTPValidationError | MetricSettingsResponse]:
+) -> Response[HTTPValidationError | MetricSettingsConflictResponse | MetricSettingsResponse]:
     """Update Metric Settings.
 
     Args:
@@ -96,7 +102,7 @@ def sync_detailed(
 
     Returns
     -------
-        Response[Union[HTTPValidationError, MetricSettingsResponse]]
+        Response[Union[HTTPValidationError, MetricSettingsConflictResponse, MetricSettingsResponse]]
     """
     kwargs = _get_kwargs(project_id=project_id, log_stream_id=log_stream_id, body=body)
 
@@ -107,7 +113,7 @@ def sync_detailed(
 
 def sync(
     project_id: str, log_stream_id: str, *, client: ApiClient, body: MetricSettingsRequest
-) -> HTTPValidationError | MetricSettingsResponse | None:
+) -> HTTPValidationError | MetricSettingsConflictResponse | MetricSettingsResponse | None:
     """Update Metric Settings.
 
     Args:
@@ -122,14 +128,14 @@ def sync(
 
     Returns
     -------
-        Union[HTTPValidationError, MetricSettingsResponse]
+        Union[HTTPValidationError, MetricSettingsConflictResponse, MetricSettingsResponse]
     """
     return sync_detailed(project_id=project_id, log_stream_id=log_stream_id, client=client, body=body).parsed
 
 
 async def asyncio_detailed(
     project_id: str, log_stream_id: str, *, client: ApiClient, body: MetricSettingsRequest
-) -> Response[HTTPValidationError | MetricSettingsResponse]:
+) -> Response[HTTPValidationError | MetricSettingsConflictResponse | MetricSettingsResponse]:
     """Update Metric Settings.
 
     Args:
@@ -144,7 +150,7 @@ async def asyncio_detailed(
 
     Returns
     -------
-        Response[Union[HTTPValidationError, MetricSettingsResponse]]
+        Response[Union[HTTPValidationError, MetricSettingsConflictResponse, MetricSettingsResponse]]
     """
     kwargs = _get_kwargs(project_id=project_id, log_stream_id=log_stream_id, body=body)
 
@@ -155,7 +161,7 @@ async def asyncio_detailed(
 
 async def asyncio(
     project_id: str, log_stream_id: str, *, client: ApiClient, body: MetricSettingsRequest
-) -> HTTPValidationError | MetricSettingsResponse | None:
+) -> HTTPValidationError | MetricSettingsConflictResponse | MetricSettingsResponse | None:
     """Update Metric Settings.
 
     Args:
@@ -170,6 +176,6 @@ async def asyncio(
 
     Returns
     -------
-        Union[HTTPValidationError, MetricSettingsResponse]
+        Union[HTTPValidationError, MetricSettingsConflictResponse, MetricSettingsResponse]
     """
     return (await asyncio_detailed(project_id=project_id, log_stream_id=log_stream_id, client=client, body=body)).parsed

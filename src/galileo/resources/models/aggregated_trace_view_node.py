@@ -20,7 +20,7 @@ class AggregatedTraceViewNode:
     """
     Attributes
     ----------
-        id (str):
+        id (str): Identifier for this grouped graph node within the current response.
         name (Union[None, str]):
         type_ (StepType):
         occurrences (int):
@@ -29,7 +29,7 @@ class AggregatedTraceViewNode:
         trace_count (int):
         weight (float):
         parent_id (Union[None, Unset, str]):
-        insights (Union[Unset, list['InsightSummary']]):
+        insights (Union[Unset, list['InsightSummary']]): Signals attached to spans represented by this node.
     """
 
     id: str

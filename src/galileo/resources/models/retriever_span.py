@@ -11,7 +11,8 @@ from ..types import UNSET, Unset
 if TYPE_CHECKING:
     from ..models.agent_span import AgentSpan
     from ..models.control_span import ControlSpan
-    from ..models.document import Document
+    from ..models.document_input import DocumentInput
+    from ..models.http_span import HttpSpan
     from ..models.llm_span import LlmSpan
     from ..models.metrics import Metrics
     from ..models.retriever_span_dataset_metadata import RetrieverSpanDatasetMetadata
@@ -31,8 +32,8 @@ class RetrieverSpan:
         type_ (Union[Literal['retriever'], Unset]): Type of the trace, span or session. Default: 'retriever'.
         input_ (Union[Unset, str]): Input to the trace or span. Default: ''.
         redacted_input (Union[None, Unset, str]): Redacted input of the trace or span.
-        output (Union[Unset, list['Document']]): Output of the trace or span.
-        redacted_output (Union[None, Unset, list['Document']]): Redacted output of the trace or span.
+        output (Union[Unset, list['DocumentInput']]): Output of the trace or span.
+        redacted_output (Union[None, Unset, list['DocumentInput']]): Redacted output of the trace or span.
         name (Union[Unset, str]): Name of the trace, span or session. Default: ''.
         created_at (Union[Unset, datetime.datetime]): Timestamp of the trace or span's creation.
         user_metadata (Union[Unset, RetrieverSpanUserMetadata]): Metadata associated with this trace or span.
@@ -51,15 +52,15 @@ class RetrieverSpan:
             trace)
         step_number (Union[None, Unset, int]): Topological step number of the span.
         parent_id (Union[None, Unset, str]): Galileo ID of the parent of this span
-        spans (Union[Unset, list[Union['AgentSpan', 'ControlSpan', 'LlmSpan', 'RetrieverSpan', 'ToolSpan',
+        spans (Union[Unset, list[Union['AgentSpan', 'ControlSpan', 'HttpSpan', 'LlmSpan', 'RetrieverSpan', 'ToolSpan',
             'WorkflowSpan']]]): Child spans.
     """
 
     type_: Literal["retriever"] | Unset = "retriever"
     input_: Unset | str = ""
     redacted_input: None | Unset | str = UNSET
-    output: Unset | list["Document"] = UNSET
-    redacted_output: None | Unset | list["Document"] = UNSET
+    output: Unset | list["DocumentInput"] = UNSET
+    redacted_output: None | Unset | list["DocumentInput"] = UNSET
     name: Unset | str = ""
     created_at: Unset | datetime.datetime = UNSET
     user_metadata: Union[Unset, "RetrieverSpanUserMetadata"] = UNSET
@@ -75,13 +76,15 @@ class RetrieverSpan:
     trace_id: None | Unset | str = UNSET
     step_number: None | Unset | int = UNSET
     parent_id: None | Unset | str = UNSET
-    spans: Unset | list[Union["AgentSpan", "ControlSpan", "LlmSpan", "RetrieverSpan", "ToolSpan", "WorkflowSpan"]] = (
-        UNSET
-    )
+    spans: (
+        Unset
+        | list[Union["AgentSpan", "ControlSpan", "HttpSpan", "LlmSpan", "RetrieverSpan", "ToolSpan", "WorkflowSpan"]]
+    ) = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.agent_span import AgentSpan
+        from ..models.control_span import ControlSpan
         from ..models.llm_span import LlmSpan
         from ..models.tool_span import ToolSpan
         from ..models.workflow_span import WorkflowSpan
@@ -166,7 +169,9 @@ class RetrieverSpan:
             spans = []
             for spans_item_data in self.spans:
                 spans_item: dict[str, Any]
-                if isinstance(spans_item_data, AgentSpan | WorkflowSpan | LlmSpan | RetrieverSpan | ToolSpan):
+                if isinstance(
+                    spans_item_data, AgentSpan | WorkflowSpan | LlmSpan | RetrieverSpan | (ToolSpan | ControlSpan)
+                ):
                     spans_item = spans_item_data.to_dict()
                 else:
                     spans_item = spans_item_data.to_dict()
@@ -225,7 +230,8 @@ class RetrieverSpan:
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.agent_span import AgentSpan
         from ..models.control_span import ControlSpan
-        from ..models.document import Document
+        from ..models.document_input import DocumentInput
+        from ..models.http_span import HttpSpan
         from ..models.llm_span import LlmSpan
         from ..models.metrics import Metrics
         from ..models.retriever_span_dataset_metadata import RetrieverSpanDatasetMetadata
@@ -252,11 +258,11 @@ class RetrieverSpan:
         output = []
         _output = d.pop("output", UNSET)
         for output_item_data in _output or []:
-            output_item = Document.from_dict(output_item_data)
+            output_item = DocumentInput.from_dict(output_item_data)
 
             output.append(output_item)
 
-        def _parse_redacted_output(data: object) -> None | Unset | list["Document"]:
+        def _parse_redacted_output(data: object) -> None | Unset | list["DocumentInput"]:
             if data is None:
                 return data
             if isinstance(data, Unset):
@@ -267,14 +273,14 @@ class RetrieverSpan:
                 redacted_output_type_0 = []
                 _redacted_output_type_0 = data
                 for redacted_output_type_0_item_data in _redacted_output_type_0:
-                    redacted_output_type_0_item = Document.from_dict(redacted_output_type_0_item_data)
+                    redacted_output_type_0_item = DocumentInput.from_dict(redacted_output_type_0_item_data)
 
                     redacted_output_type_0.append(redacted_output_type_0_item)
 
                 return redacted_output_type_0
             except:  # noqa: E722
                 pass
-            return cast(None | Unset | list["Document"], data)
+            return cast(None | Unset | list["DocumentInput"], data)
 
         redacted_output = _parse_redacted_output(d.pop("redacted_output", UNSET))
 
@@ -391,7 +397,7 @@ class RetrieverSpan:
 
             def _parse_spans_item(
                 data: object,
-            ) -> Union["AgentSpan", "ControlSpan", "LlmSpan", "RetrieverSpan", "ToolSpan", "WorkflowSpan"]:
+            ) -> Union["AgentSpan", "ControlSpan", "HttpSpan", "LlmSpan", "RetrieverSpan", "ToolSpan", "WorkflowSpan"]:
                 try:
                     if not isinstance(data, dict):
                         raise TypeError()
@@ -427,9 +433,16 @@ class RetrieverSpan:
 
                 except:  # noqa: E722
                     pass
+                try:
+                    if not isinstance(data, dict):
+                        raise TypeError()
+                    return ControlSpan.from_dict(data)
+
+                except:  # noqa: E722
+                    pass
                 if not isinstance(data, dict):
                     raise TypeError()
-                return ControlSpan.from_dict(data)
+                return HttpSpan.from_dict(data)
 
             spans_item = _parse_spans_item(spans_item_data)
 

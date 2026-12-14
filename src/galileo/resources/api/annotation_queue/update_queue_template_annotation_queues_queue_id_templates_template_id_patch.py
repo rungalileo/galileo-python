@@ -88,6 +88,7 @@ def sync_detailed(
     Can update:
     - Template name (must be unique within the queue)
     - Template criteria
+    - Whether the template is required
 
     Note: Constraints and other fields cannot be updated.
 
@@ -122,6 +123,7 @@ def sync(
     Can update:
     - Template name (must be unique within the queue)
     - Template criteria
+    - Whether the template is required
 
     Note: Constraints and other fields cannot be updated.
 
@@ -152,6 +154,7 @@ async def asyncio_detailed(
     Can update:
     - Template name (must be unique within the queue)
     - Template criteria
+    - Whether the template is required
 
     Note: Constraints and other fields cannot be updated.
 
@@ -186,6 +189,7 @@ async def asyncio(
     Can update:
     - Template name (must be unique within the queue)
     - Template criteria
+    - Whether the template is required
 
     Note: Constraints and other fields cannot be updated.
 

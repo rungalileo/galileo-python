@@ -1,5 +1,5 @@
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar, Union
+from typing import TYPE_CHECKING, Any, TypeVar, Union, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -25,12 +25,14 @@ class AggregatedTraceViewRequest:
     Attributes
     ----------
         log_stream_id (str): Log stream id associated with the traces.
+        access_view_id (Union[None, Unset, str]): Assigned log view for restricted access.
         filters (Union[Unset, list[Union['LogRecordsBooleanFilter', 'LogRecordsCollectionFilter',
             'LogRecordsDateFilter', 'LogRecordsFullyAnnotatedFilter', 'LogRecordsIDFilter', 'LogRecordsNumberFilter',
             'LogRecordsTextFilter']]]): Filters to apply on the traces. Note: Only trace-level filters are supported.
     """
 
     log_stream_id: str
+    access_view_id: None | Unset | str = UNSET
     filters: (
         Unset
         | list[
@@ -57,6 +59,9 @@ class AggregatedTraceViewRequest:
 
         log_stream_id = self.log_stream_id
 
+        access_view_id: None | Unset | str
+        access_view_id = UNSET if isinstance(self.access_view_id, Unset) else self.access_view_id
+
         filters: Unset | list[dict[str, Any]] = UNSET
         if not isinstance(self.filters, Unset):
             filters = []
@@ -79,6 +84,8 @@ class AggregatedTraceViewRequest:
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update({"log_stream_id": log_stream_id})
+        if access_view_id is not UNSET:
+            field_dict["access_view_id"] = access_view_id
         if filters is not UNSET:
             field_dict["filters"] = filters
 
@@ -96,6 +103,15 @@ class AggregatedTraceViewRequest:
 
         d = dict(src_dict)
         log_stream_id = d.pop("log_stream_id")
+
+        def _parse_access_view_id(data: object) -> None | Unset | str:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | Unset | str, data)
+
+        access_view_id = _parse_access_view_id(d.pop("access_view_id", UNSET))
 
         filters = []
         _filters = d.pop("filters", UNSET)
@@ -162,7 +178,7 @@ class AggregatedTraceViewRequest:
 
             filters.append(filters_item)
 
-        aggregated_trace_view_request = cls(log_stream_id=log_stream_id, filters=filters)
+        aggregated_trace_view_request = cls(log_stream_id=log_stream_id, access_view_id=access_view_id, filters=filters)
 
         aggregated_trace_view_request.additional_properties = d
         return aggregated_trace_view_request

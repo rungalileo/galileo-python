@@ -28,6 +28,7 @@ class AnnotationTemplateCreate:
         constraints (Union['ChoiceConstraints', 'LikeDislikeConstraints', 'ScoreConstraints', 'StarConstraints',
             'TagsConstraints', 'TextConstraints', 'TreeChoiceConstraints']):
         include_explanation (Union[Unset, bool]):  Default: False.
+        required (Union[Unset, bool]):  Default: True.
         criteria (Union[None, Unset, str]):
     """
 
@@ -42,6 +43,7 @@ class AnnotationTemplateCreate:
         "TreeChoiceConstraints",
     ]
     include_explanation: Unset | bool = False
+    required: Unset | bool = True
     criteria: None | Unset | str = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -70,6 +72,8 @@ class AnnotationTemplateCreate:
 
         include_explanation = self.include_explanation
 
+        required = self.required
+
         criteria: None | Unset | str
         criteria = UNSET if isinstance(self.criteria, Unset) else self.criteria
 
@@ -78,6 +82,8 @@ class AnnotationTemplateCreate:
         field_dict.update({"name": name, "constraints": constraints})
         if include_explanation is not UNSET:
             field_dict["include_explanation"] = include_explanation
+        if required is not UNSET:
+            field_dict["required"] = required
         if criteria is not UNSET:
             field_dict["criteria"] = criteria
 
@@ -157,6 +163,8 @@ class AnnotationTemplateCreate:
 
         include_explanation = d.pop("include_explanation", UNSET)
 
+        required = d.pop("required", UNSET)
+
         def _parse_criteria(data: object) -> None | Unset | str:
             if data is None:
                 return data
@@ -167,7 +175,11 @@ class AnnotationTemplateCreate:
         criteria = _parse_criteria(d.pop("criteria", UNSET))
 
         annotation_template_create = cls(
-            name=name, constraints=constraints, include_explanation=include_explanation, criteria=criteria
+            name=name,
+            constraints=constraints,
+            include_explanation=include_explanation,
+            required=required,
+            criteria=criteria,
         )
 
         annotation_template_create.additional_properties = d

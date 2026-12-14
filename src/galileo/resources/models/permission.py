@@ -7,6 +7,7 @@ from attrs import field as _attrs_field
 from ..models.annotation_queue_action import AnnotationQueueAction
 from ..models.api_key_action import ApiKeyAction
 from ..models.control_resource_action import ControlResourceAction
+from ..models.custom_dashboard_action import CustomDashboardAction
 from ..models.dataset_action import DatasetAction
 from ..models.fine_tuned_scorer_action import FineTunedScorerAction
 from ..models.generated_scorer_action import GeneratedScorerAction
@@ -17,6 +18,7 @@ from ..models.organization_action import OrganizationAction
 from ..models.project_action import ProjectAction
 from ..models.registered_scorer_action import RegisteredScorerAction
 from ..models.scorer_action import ScorerAction
+from ..models.tokenomics_delegation_action import TokenomicsDelegationAction
 from ..models.user_action import UserAction
 from ..types import UNSET, Unset
 
@@ -28,9 +30,10 @@ class Permission:
     """
     Attributes
     ----------
-        action (Union[AnnotationQueueAction, ApiKeyAction, ControlResourceAction, DatasetAction, FineTunedScorerAction,
-            GeneratedScorerAction, GroupAction, GroupMemberAction, IntegrationAction, OrganizationAction, ProjectAction,
-            RegisteredScorerAction, ScorerAction, UserAction]):
+        action (Union[AnnotationQueueAction, ApiKeyAction, ControlResourceAction, CustomDashboardAction, DatasetAction,
+            FineTunedScorerAction, GeneratedScorerAction, GroupAction, GroupMemberAction, IntegrationAction,
+            OrganizationAction, ProjectAction, RegisteredScorerAction, ScorerAction, TokenomicsDelegationAction,
+            UserAction]):
         allowed (bool):
         message (Union[None, Unset, str]):
     """
@@ -39,6 +42,7 @@ class Permission:
         AnnotationQueueAction
         | ApiKeyAction
         | ControlResourceAction
+        | CustomDashboardAction
         | DatasetAction
         | FineTunedScorerAction
         | GeneratedScorerAction
@@ -49,6 +53,7 @@ class Permission:
         | ProjectAction
         | RegisteredScorerAction
         | ScorerAction
+        | TokenomicsDelegationAction
         | UserAction
     )
     allowed: bool
@@ -67,7 +72,8 @@ class Permission:
             | ApiKeyAction
             | GeneratedScorerAction
             | (FineTunedScorerAction | DatasetAction | IntegrationAction | OrganizationAction)
-            | AnnotationQueueAction,
+            | (AnnotationQueueAction | ControlResourceAction)
+            | CustomDashboardAction,
         ):
             action = self.action.value
         else:
@@ -96,6 +102,7 @@ class Permission:
             AnnotationQueueAction
             | ApiKeyAction
             | ControlResourceAction
+            | CustomDashboardAction
             | DatasetAction
             | FineTunedScorerAction
             | GeneratedScorerAction
@@ -106,6 +113,7 @@ class Permission:
             | ProjectAction
             | RegisteredScorerAction
             | ScorerAction
+            | TokenomicsDelegationAction
             | UserAction
         ):
             try:
@@ -199,9 +207,23 @@ class Permission:
 
             except:  # noqa: E722
                 pass
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                return ControlResourceAction(data)
+
+            except:  # noqa: E722
+                pass
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                return CustomDashboardAction(data)
+
+            except:  # noqa: E722
+                pass
             if not isinstance(data, str):
                 raise TypeError()
-            return ControlResourceAction(data)
+            return TokenomicsDelegationAction(data)
 
         action = _parse_action(d.pop("action"))
 

@@ -35,9 +35,7 @@ class ExperimentResponse:
     ----------
         id (str): Galileo ID of the experiment
         project_id (str): Galileo ID of the project associated with this experiment
-        task_type (TaskType): Valid task types for modeling.
-
-            We store these as ints instead of strings because we will be looking this up in the database frequently.
+        task_type (TaskType): Keep the existing integer values used by stored runs.
         created_at (Union[Unset, datetime.datetime]): Timestamp of the experiment's creation
         updated_at (Union[None, Unset, datetime.datetime]): Timestamp of the trace or span's last update
         name (Union[Unset, str]): Name of the experiment Default: ''.

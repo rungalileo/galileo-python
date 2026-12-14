@@ -81,7 +81,15 @@ def sync_detailed(
 ) -> Response[HTTPValidationError | IntegrationDB]:
     """Create or update AWS Bedrock integration.
 
-     Create or update an AWS integration for this user from Galileo.
+     Create or update an AWS Bedrock integration for the caller.
+
+    Args:
+        ctx: Async request context supplying the read session and current user.
+        integration: Provider credentials and provider-specific configuration.
+
+    Returns
+    -------
+        The stored integration, without its secret columns.
 
     Args:
         body (BaseAwsIntegrationCreate):
@@ -105,7 +113,15 @@ def sync_detailed(
 def sync(*, client: ApiClient, body: BaseAwsIntegrationCreate) -> HTTPValidationError | IntegrationDB | None:
     """Create or update AWS Bedrock integration.
 
-     Create or update an AWS integration for this user from Galileo.
+     Create or update an AWS Bedrock integration for the caller.
+
+    Args:
+        ctx: Async request context supplying the read session and current user.
+        integration: Provider credentials and provider-specific configuration.
+
+    Returns
+    -------
+        The stored integration, without its secret columns.
 
     Args:
         body (BaseAwsIntegrationCreate):
@@ -127,7 +143,15 @@ async def asyncio_detailed(
 ) -> Response[HTTPValidationError | IntegrationDB]:
     """Create or update AWS Bedrock integration.
 
-     Create or update an AWS integration for this user from Galileo.
+     Create or update an AWS Bedrock integration for the caller.
+
+    Args:
+        ctx: Async request context supplying the read session and current user.
+        integration: Provider credentials and provider-specific configuration.
+
+    Returns
+    -------
+        The stored integration, without its secret columns.
 
     Args:
         body (BaseAwsIntegrationCreate):
@@ -151,7 +175,15 @@ async def asyncio_detailed(
 async def asyncio(*, client: ApiClient, body: BaseAwsIntegrationCreate) -> HTTPValidationError | IntegrationDB | None:
     """Create or update AWS Bedrock integration.
 
-     Create or update an AWS integration for this user from Galileo.
+     Create or update an AWS Bedrock integration for the caller.
+
+    Args:
+        ctx: Async request context supplying the read session and current user.
+        integration: Provider credentials and provider-specific configuration.
+
+    Returns
+    -------
+        The stored integration, without its secret columns.
 
     Args:
         body (BaseAwsIntegrationCreate):

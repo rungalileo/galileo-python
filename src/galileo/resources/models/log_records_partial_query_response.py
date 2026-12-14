@@ -9,6 +9,7 @@ from ..types import UNSET, Unset
 if TYPE_CHECKING:
     from ..models.partial_extended_agent_span_record import PartialExtendedAgentSpanRecord
     from ..models.partial_extended_control_span_record import PartialExtendedControlSpanRecord
+    from ..models.partial_extended_http_span_record import PartialExtendedHttpSpanRecord
     from ..models.partial_extended_llm_span_record import PartialExtendedLlmSpanRecord
     from ..models.partial_extended_retriever_span_record import PartialExtendedRetrieverSpanRecord
     from ..models.partial_extended_session_record import PartialExtendedSessionRecord
@@ -25,17 +26,19 @@ class LogRecordsPartialQueryResponse:
     """
     Attributes
     ----------
+        num_records (int): number of records
         starting_token (Union[Unset, int]):  Default: 0.
         limit (Union[Unset, int]):  Default: 100.
         paginated (Union[Unset, bool]):  Default: False.
         next_starting_token (Union[None, Unset, int]):
         last_row_id (Union[None, Unset, str]):
         records (Union[Unset, list[Union['PartialExtendedAgentSpanRecord', 'PartialExtendedControlSpanRecord',
-            'PartialExtendedLlmSpanRecord', 'PartialExtendedRetrieverSpanRecord', 'PartialExtendedSessionRecord',
-            'PartialExtendedToolSpanRecord', 'PartialExtendedTraceRecord', 'PartialExtendedWorkflowSpanRecord']]]): records
-            matching the query.
+            'PartialExtendedHttpSpanRecord', 'PartialExtendedLlmSpanRecord', 'PartialExtendedRetrieverSpanRecord',
+            'PartialExtendedSessionRecord', 'PartialExtendedToolSpanRecord', 'PartialExtendedTraceRecord',
+            'PartialExtendedWorkflowSpanRecord']]]): records matching the query.
     """
 
+    num_records: int
     starting_token: Unset | int = 0
     limit: Unset | int = 100
     paginated: Unset | bool = False
@@ -47,6 +50,7 @@ class LogRecordsPartialQueryResponse:
             Union[
                 "PartialExtendedAgentSpanRecord",
                 "PartialExtendedControlSpanRecord",
+                "PartialExtendedHttpSpanRecord",
                 "PartialExtendedLlmSpanRecord",
                 "PartialExtendedRetrieverSpanRecord",
                 "PartialExtendedSessionRecord",
@@ -61,11 +65,14 @@ class LogRecordsPartialQueryResponse:
     def to_dict(self) -> dict[str, Any]:
         from ..models.partial_extended_agent_span_record import PartialExtendedAgentSpanRecord
         from ..models.partial_extended_control_span_record import PartialExtendedControlSpanRecord
+        from ..models.partial_extended_http_span_record import PartialExtendedHttpSpanRecord
         from ..models.partial_extended_llm_span_record import PartialExtendedLlmSpanRecord
         from ..models.partial_extended_retriever_span_record import PartialExtendedRetrieverSpanRecord
         from ..models.partial_extended_tool_span_record import PartialExtendedToolSpanRecord
         from ..models.partial_extended_trace_record import PartialExtendedTraceRecord
         from ..models.partial_extended_workflow_span_record import PartialExtendedWorkflowSpanRecord
+
+        num_records = self.num_records
 
         starting_token = self.starting_token
 
@@ -91,7 +98,8 @@ class LogRecordsPartialQueryResponse:
                     | PartialExtendedWorkflowSpanRecord
                     | PartialExtendedLlmSpanRecord
                     | (PartialExtendedToolSpanRecord | PartialExtendedRetrieverSpanRecord)
-                    | PartialExtendedControlSpanRecord,
+                    | PartialExtendedControlSpanRecord
+                    | PartialExtendedHttpSpanRecord,
                 ):
                     records_item = records_item_data.to_dict()
                 else:
@@ -101,7 +109,7 @@ class LogRecordsPartialQueryResponse:
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
-        field_dict.update({})
+        field_dict.update({"num_records": num_records})
         if starting_token is not UNSET:
             field_dict["starting_token"] = starting_token
         if limit is not UNSET:
@@ -121,6 +129,7 @@ class LogRecordsPartialQueryResponse:
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.partial_extended_agent_span_record import PartialExtendedAgentSpanRecord
         from ..models.partial_extended_control_span_record import PartialExtendedControlSpanRecord
+        from ..models.partial_extended_http_span_record import PartialExtendedHttpSpanRecord
         from ..models.partial_extended_llm_span_record import PartialExtendedLlmSpanRecord
         from ..models.partial_extended_retriever_span_record import PartialExtendedRetrieverSpanRecord
         from ..models.partial_extended_session_record import PartialExtendedSessionRecord
@@ -129,6 +138,8 @@ class LogRecordsPartialQueryResponse:
         from ..models.partial_extended_workflow_span_record import PartialExtendedWorkflowSpanRecord
 
         d = dict(src_dict)
+        num_records = d.pop("num_records")
+
         starting_token = d.pop("starting_token", UNSET)
 
         limit = d.pop("limit", UNSET)
@@ -162,6 +173,7 @@ class LogRecordsPartialQueryResponse:
             ) -> Union[
                 "PartialExtendedAgentSpanRecord",
                 "PartialExtendedControlSpanRecord",
+                "PartialExtendedHttpSpanRecord",
                 "PartialExtendedLlmSpanRecord",
                 "PartialExtendedRetrieverSpanRecord",
                 "PartialExtendedSessionRecord",
@@ -277,6 +289,13 @@ class LogRecordsPartialQueryResponse:
                 try:
                     if not isinstance(data, dict):
                         raise TypeError()
+                    return PartialExtendedHttpSpanRecord.from_dict(data)
+
+                except:  # noqa: E722
+                    pass
+                try:
+                    if not isinstance(data, dict):
+                        raise TypeError()
                     return PartialExtendedSessionRecord.from_dict(data)
 
                 except:  # noqa: E722
@@ -290,6 +309,7 @@ class LogRecordsPartialQueryResponse:
             records.append(records_item)
 
         log_records_partial_query_response = cls(
+            num_records=num_records,
             starting_token=starting_token,
             limit=limit,
             paginated=paginated,

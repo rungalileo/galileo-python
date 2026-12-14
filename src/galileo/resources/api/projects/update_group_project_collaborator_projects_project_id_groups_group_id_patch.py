@@ -17,13 +17,13 @@ from galileo_core.constants.request_method import RequestMethod
 from galileo_core.helpers.api_client import ApiClient
 
 from ... import errors
-from ...models.collaborator_update import CollaboratorUpdate
-from ...models.group_collaborator import GroupCollaborator
 from ...models.http_validation_error import HTTPValidationError
+from ...models.project_collaborator_update import ProjectCollaboratorUpdate
+from ...models.project_group_collaborator import ProjectGroupCollaborator
 from ...types import Response
 
 
-def _get_kwargs(project_id: str, group_id: str, *, body: CollaboratorUpdate) -> dict[str, Any]:
+def _get_kwargs(project_id: str, group_id: str, *, body: ProjectCollaboratorUpdate) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
     _kwargs: dict[str, Any] = {
@@ -42,9 +42,9 @@ def _get_kwargs(project_id: str, group_id: str, *, body: CollaboratorUpdate) -> 
     return _kwargs
 
 
-def _parse_response(*, client: ApiClient, response: httpx.Response) -> GroupCollaborator | HTTPValidationError:
+def _parse_response(*, client: ApiClient, response: httpx.Response) -> HTTPValidationError | ProjectGroupCollaborator:
     if response.status_code == 200:
-        return GroupCollaborator.from_dict(response.json())
+        return ProjectGroupCollaborator.from_dict(response.json())
 
     if response.status_code == 422:
         return HTTPValidationError.from_dict(response.json())
@@ -69,7 +69,7 @@ def _parse_response(*, client: ApiClient, response: httpx.Response) -> GroupColl
 
 def _build_response(
     *, client: ApiClient, response: httpx.Response
-) -> Response[GroupCollaborator | HTTPValidationError]:
+) -> Response[HTTPValidationError | ProjectGroupCollaborator]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -79,8 +79,8 @@ def _build_response(
 
 
 def sync_detailed(
-    project_id: str, group_id: str, *, client: ApiClient, body: CollaboratorUpdate
-) -> Response[GroupCollaborator | HTTPValidationError]:
+    project_id: str, group_id: str, *, client: ApiClient, body: ProjectCollaboratorUpdate
+) -> Response[HTTPValidationError | ProjectGroupCollaborator]:
     """Update Group Project Collaborator.
 
      Update the sharing permissions of a group on a project.
@@ -88,7 +88,7 @@ def sync_detailed(
     Args:
         project_id (str):
         group_id (str):
-        body (CollaboratorUpdate):
+        body (ProjectCollaboratorUpdate):
 
     Raises
     ------
@@ -97,7 +97,7 @@ def sync_detailed(
 
     Returns
     -------
-        Response[Union[GroupCollaborator, HTTPValidationError]]
+        Response[Union[HTTPValidationError, ProjectGroupCollaborator]]
     """
     kwargs = _get_kwargs(project_id=project_id, group_id=group_id, body=body)
 
@@ -107,8 +107,8 @@ def sync_detailed(
 
 
 def sync(
-    project_id: str, group_id: str, *, client: ApiClient, body: CollaboratorUpdate
-) -> GroupCollaborator | HTTPValidationError | None:
+    project_id: str, group_id: str, *, client: ApiClient, body: ProjectCollaboratorUpdate
+) -> HTTPValidationError | ProjectGroupCollaborator | None:
     """Update Group Project Collaborator.
 
      Update the sharing permissions of a group on a project.
@@ -116,7 +116,7 @@ def sync(
     Args:
         project_id (str):
         group_id (str):
-        body (CollaboratorUpdate):
+        body (ProjectCollaboratorUpdate):
 
     Raises
     ------
@@ -125,14 +125,14 @@ def sync(
 
     Returns
     -------
-        Union[GroupCollaborator, HTTPValidationError]
+        Union[HTTPValidationError, ProjectGroupCollaborator]
     """
     return sync_detailed(project_id=project_id, group_id=group_id, client=client, body=body).parsed
 
 
 async def asyncio_detailed(
-    project_id: str, group_id: str, *, client: ApiClient, body: CollaboratorUpdate
-) -> Response[GroupCollaborator | HTTPValidationError]:
+    project_id: str, group_id: str, *, client: ApiClient, body: ProjectCollaboratorUpdate
+) -> Response[HTTPValidationError | ProjectGroupCollaborator]:
     """Update Group Project Collaborator.
 
      Update the sharing permissions of a group on a project.
@@ -140,7 +140,7 @@ async def asyncio_detailed(
     Args:
         project_id (str):
         group_id (str):
-        body (CollaboratorUpdate):
+        body (ProjectCollaboratorUpdate):
 
     Raises
     ------
@@ -149,7 +149,7 @@ async def asyncio_detailed(
 
     Returns
     -------
-        Response[Union[GroupCollaborator, HTTPValidationError]]
+        Response[Union[HTTPValidationError, ProjectGroupCollaborator]]
     """
     kwargs = _get_kwargs(project_id=project_id, group_id=group_id, body=body)
 
@@ -159,8 +159,8 @@ async def asyncio_detailed(
 
 
 async def asyncio(
-    project_id: str, group_id: str, *, client: ApiClient, body: CollaboratorUpdate
-) -> GroupCollaborator | HTTPValidationError | None:
+    project_id: str, group_id: str, *, client: ApiClient, body: ProjectCollaboratorUpdate
+) -> HTTPValidationError | ProjectGroupCollaborator | None:
     """Update Group Project Collaborator.
 
      Update the sharing permissions of a group on a project.
@@ -168,7 +168,7 @@ async def asyncio(
     Args:
         project_id (str):
         group_id (str):
-        body (CollaboratorUpdate):
+        body (ProjectCollaboratorUpdate):
 
     Raises
     ------
@@ -177,6 +177,6 @@ async def asyncio(
 
     Returns
     -------
-        Union[GroupCollaborator, HTTPValidationError]
+        Union[HTTPValidationError, ProjectGroupCollaborator]
     """
     return (await asyncio_detailed(project_id=project_id, group_id=group_id, client=client, body=body)).parsed

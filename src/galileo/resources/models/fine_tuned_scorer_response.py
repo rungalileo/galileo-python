@@ -6,9 +6,9 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 from dateutil.parser import isoparse
 
-from ..models.core_scorer_name import CoreScorerName
 from ..models.luna_input_type_enum import LunaInputTypeEnum
 from ..models.luna_output_type_enum import LunaOutputTypeEnum
+from ..models.scorer_name import ScorerName
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
@@ -40,8 +40,8 @@ class FineTunedScorerResponse:
         luna_output_type (Union[LunaOutputTypeEnum, None, Unset]):
         class_name_to_vocab_ix (Union['FineTunedScorerResponseClassNameToVocabIxType0',
             'FineTunedScorerResponseClassNameToVocabIxType1', None, Unset]):
-        executor (Union[CoreScorerName, None, Unset]): Executor pipeline. Defaults to finetuned scorer pipeline but can
-            run custom galileo score pipelines.
+        executor (Union[None, ScorerName, Unset]): Executor pipeline. Defaults to finetuned scorer pipeline but can run
+            custom galileo score pipelines.
     """
 
     id: str
@@ -57,7 +57,7 @@ class FineTunedScorerResponse:
     class_name_to_vocab_ix: Union[
         "FineTunedScorerResponseClassNameToVocabIxType0", "FineTunedScorerResponseClassNameToVocabIxType1", None, Unset
     ] = UNSET
-    executor: CoreScorerName | None | Unset = UNSET
+    executor: None | ScorerName | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -115,7 +115,7 @@ class FineTunedScorerResponse:
         executor: None | Unset | str
         if isinstance(self.executor, Unset):
             executor = UNSET
-        elif isinstance(self.executor, CoreScorerName):
+        elif isinstance(self.executor, ScorerName):
             executor = self.executor.value
         else:
             executor = self.executor
@@ -249,7 +249,7 @@ class FineTunedScorerResponse:
 
         class_name_to_vocab_ix = _parse_class_name_to_vocab_ix(d.pop("class_name_to_vocab_ix", UNSET))
 
-        def _parse_executor(data: object) -> CoreScorerName | None | Unset:
+        def _parse_executor(data: object) -> None | ScorerName | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
@@ -257,11 +257,11 @@ class FineTunedScorerResponse:
             try:
                 if not isinstance(data, str):
                     raise TypeError()
-                return CoreScorerName(data)
+                return ScorerName(data)
 
             except:  # noqa: E722
                 pass
-            return cast(CoreScorerName | None | Unset, data)
+            return cast(None | ScorerName | Unset, data)
 
         executor = _parse_executor(d.pop("executor", UNSET))
 

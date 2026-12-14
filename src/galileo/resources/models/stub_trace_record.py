@@ -1,14 +1,17 @@
+import datetime
 from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any, Literal, TypeVar, Union, cast
 
 from attrs import define as _attrs_define
+from dateutil.parser import isoparse
 
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
     from ..models.extended_agent_span_record_with_children import ExtendedAgentSpanRecordWithChildren
-    from ..models.extended_control_span_record import ExtendedControlSpanRecord
-    from ..models.extended_llm_span_record import ExtendedLlmSpanRecord
+    from ..models.extended_control_span_record_input import ExtendedControlSpanRecordInput
+    from ..models.extended_http_span_record_with_children import ExtendedHttpSpanRecordWithChildren
+    from ..models.extended_llm_span_record_input import ExtendedLlmSpanRecordInput
     from ..models.extended_retriever_span_record_with_children import ExtendedRetrieverSpanRecordWithChildren
     from ..models.extended_tool_span_record_with_children import ExtendedToolSpanRecordWithChildren
     from ..models.extended_workflow_span_record_with_children import ExtendedWorkflowSpanRecordWithChildren
@@ -31,24 +34,27 @@ class StubTraceRecord:
     Attributes
     ----------
             id (str): ID of the missing trace, taken from span trace_id references.
-            spans (Union[Unset, list[Union['ExtendedAgentSpanRecordWithChildren', 'ExtendedControlSpanRecord',
-                'ExtendedLlmSpanRecord', 'ExtendedRetrieverSpanRecordWithChildren', 'ExtendedToolSpanRecordWithChildren',
-                'ExtendedWorkflowSpanRecordWithChildren']]]):
+            created_at (datetime.datetime): Earliest created_at among child spans; used to order under a session.
+            spans (Union[Unset, list[Union['ExtendedAgentSpanRecordWithChildren', 'ExtendedControlSpanRecordInput',
+                'ExtendedHttpSpanRecordWithChildren', 'ExtendedLlmSpanRecordInput', 'ExtendedRetrieverSpanRecordWithChildren',
+                'ExtendedToolSpanRecordWithChildren', 'ExtendedWorkflowSpanRecordWithChildren']]]):
             type_ (Union[Literal['stub_trace'], Unset]): Discriminator; identifies this as a synthesized placeholder, not a
                 real trace. Default: 'stub_trace'.
-            project_id (Union[None, Unset, str]): Project ID inferred from child spans, if all agree; otherwise None.
-            run_id (Union[None, Unset, str]): Run ID inferred from child spans, if all agree; otherwise None.
-            session_id (Union[None, Unset, str]): Session ID inferred from child spans, if all agree; otherwise None.
+            project_id (Union[None, Unset, str]): Project ID of the trace's earliest span.
+            run_id (Union[None, Unset, str]): Run ID of the trace's earliest span.
+            session_id (Union[None, Unset, str]): Session ID of the trace's earliest span.
     """
 
     id: str
+    created_at: datetime.datetime
     spans: (
         Unset
         | list[
             Union[
                 "ExtendedAgentSpanRecordWithChildren",
-                "ExtendedControlSpanRecord",
-                "ExtendedLlmSpanRecord",
+                "ExtendedControlSpanRecordInput",
+                "ExtendedHttpSpanRecordWithChildren",
+                "ExtendedLlmSpanRecordInput",
                 "ExtendedRetrieverSpanRecordWithChildren",
                 "ExtendedToolSpanRecordWithChildren",
                 "ExtendedWorkflowSpanRecordWithChildren",
@@ -62,12 +68,15 @@ class StubTraceRecord:
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.extended_agent_span_record_with_children import ExtendedAgentSpanRecordWithChildren
-        from ..models.extended_llm_span_record import ExtendedLlmSpanRecord
+        from ..models.extended_control_span_record_input import ExtendedControlSpanRecordInput
+        from ..models.extended_llm_span_record_input import ExtendedLlmSpanRecordInput
         from ..models.extended_retriever_span_record_with_children import ExtendedRetrieverSpanRecordWithChildren
         from ..models.extended_tool_span_record_with_children import ExtendedToolSpanRecordWithChildren
         from ..models.extended_workflow_span_record_with_children import ExtendedWorkflowSpanRecordWithChildren
 
         id = self.id
+
+        created_at = self.created_at.isoformat()
 
         spans: Unset | list[dict[str, Any]] = UNSET
         if not isinstance(self.spans, Unset):
@@ -78,9 +87,9 @@ class StubTraceRecord:
                     spans_item_data,
                     ExtendedAgentSpanRecordWithChildren
                     | ExtendedWorkflowSpanRecordWithChildren
-                    | ExtendedLlmSpanRecord
+                    | ExtendedLlmSpanRecordInput
                     | ExtendedToolSpanRecordWithChildren
-                    | ExtendedRetrieverSpanRecordWithChildren,
+                    | (ExtendedRetrieverSpanRecordWithChildren | ExtendedControlSpanRecordInput),
                 ):
                     spans_item = spans_item_data.to_dict()
                 else:
@@ -101,7 +110,7 @@ class StubTraceRecord:
 
         field_dict: dict[str, Any] = {}
 
-        field_dict.update({"id": id})
+        field_dict.update({"id": id, "created_at": created_at})
         if spans is not UNSET:
             field_dict["spans"] = spans
         if type_ is not UNSET:
@@ -118,13 +127,17 @@ class StubTraceRecord:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.extended_agent_span_record_with_children import ExtendedAgentSpanRecordWithChildren
-        from ..models.extended_control_span_record import ExtendedControlSpanRecord
+        from ..models.extended_control_span_record_input import ExtendedControlSpanRecordInput
+        from ..models.extended_http_span_record_with_children import ExtendedHttpSpanRecordWithChildren
+        from ..models.extended_llm_span_record_input import ExtendedLlmSpanRecordInput
         from ..models.extended_retriever_span_record_with_children import ExtendedRetrieverSpanRecordWithChildren
         from ..models.extended_tool_span_record_with_children import ExtendedToolSpanRecordWithChildren
         from ..models.extended_workflow_span_record_with_children import ExtendedWorkflowSpanRecordWithChildren
 
         d = dict(src_dict)
         id = d.pop("id")
+
+        created_at = isoparse(d.pop("created_at"))
 
         spans = []
         _spans = d.pop("spans", UNSET)
@@ -134,8 +147,9 @@ class StubTraceRecord:
                 data: object,
             ) -> Union[
                 "ExtendedAgentSpanRecordWithChildren",
-                "ExtendedControlSpanRecord",
-                "ExtendedLlmSpanRecord",
+                "ExtendedControlSpanRecordInput",
+                "ExtendedHttpSpanRecordWithChildren",
+                "ExtendedLlmSpanRecordInput",
                 "ExtendedRetrieverSpanRecordWithChildren",
                 "ExtendedToolSpanRecordWithChildren",
                 "ExtendedWorkflowSpanRecordWithChildren",
@@ -213,7 +227,7 @@ class StubTraceRecord:
                 try:
                     if not isinstance(data, dict):
                         raise TypeError()
-                    return ExtendedLlmSpanRecord.from_dict(data)
+                    return ExtendedLlmSpanRecordInput.from_dict(data)
 
                 except:  # noqa: E722
                     pass
@@ -234,7 +248,14 @@ class StubTraceRecord:
                 try:
                     if not isinstance(data, dict):
                         raise TypeError()
-                    return ExtendedControlSpanRecord.from_dict(data)
+                    return ExtendedControlSpanRecordInput.from_dict(data)
+
+                except:  # noqa: E722
+                    pass
+                try:
+                    if not isinstance(data, dict):
+                        raise TypeError()
+                    return ExtendedHttpSpanRecordWithChildren.from_dict(data)
 
                 except:  # noqa: E722
                     pass
@@ -277,4 +298,12 @@ class StubTraceRecord:
 
         session_id = _parse_session_id(d.pop("session_id", UNSET))
 
-        return cls(id=id, spans=spans, type_=type_, project_id=project_id, run_id=run_id, session_id=session_id)
+        return cls(
+            id=id,
+            created_at=created_at,
+            spans=spans,
+            type_=type_,
+            project_id=project_id,
+            run_id=run_id,
+            session_id=session_id,
+        )

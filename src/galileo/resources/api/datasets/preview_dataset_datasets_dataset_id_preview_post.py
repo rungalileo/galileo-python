@@ -1,5 +1,5 @@
 from http import HTTPStatus
-from typing import Any
+from typing import Any, Union
 
 import httpx
 
@@ -18,21 +18,37 @@ from galileo_core.helpers.api_client import ApiClient
 
 from ... import errors
 from ...models.dataset_content import DatasetContent
-from ...models.http_validation_error import HTTPValidationError
+from ...models.luna_dataset_preview import LunaDatasetPreview
+from ...models.luna_dataset_preview_error_response import LunaDatasetPreviewErrorResponse
+from ...models.luna_dataset_preview_request import LunaDatasetPreviewRequest
 from ...models.preview_dataset_request import PreviewDatasetRequest
 from ...types import UNSET, Response, Unset
 
 
 def _get_kwargs(
-    dataset_id: str, *, body: PreviewDatasetRequest, starting_token: Unset | int = 0, limit: Unset | int = 100
+    dataset_id: str,
+    *,
+    body: Union["LunaDatasetPreviewRequest", "PreviewDatasetRequest"],
+    cursor: None | Unset | str = UNSET,
+    limit: None | Unset | int = UNSET,
+    starting_token: Unset | int = 0,
+    if_match: None | Unset | str = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
+    if not isinstance(if_match, Unset):
+        headers["If-Match"] = if_match
 
     params: dict[str, Any] = {}
 
-    params["starting_token"] = starting_token
+    json_cursor: None | Unset | str
+    json_cursor = UNSET if isinstance(cursor, Unset) else cursor
+    params["cursor"] = json_cursor
 
-    params["limit"] = limit
+    json_limit: None | Unset | int
+    json_limit = UNSET if isinstance(limit, Unset) else limit
+    params["limit"] = json_limit
+
+    params["starting_token"] = starting_token
 
     params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
@@ -43,7 +59,11 @@ def _get_kwargs(
         "params": params,
     }
 
-    _kwargs["json"] = body.to_dict()
+    _kwargs["json"]: dict[str, Any]
+    if isinstance(body, PreviewDatasetRequest):
+        _kwargs["json"] = body.to_dict()
+    else:
+        _kwargs["json"] = body.to_dict()
 
     headers["Content-Type"] = "application/json"
 
@@ -53,12 +73,39 @@ def _get_kwargs(
     return _kwargs
 
 
-def _parse_response(*, client: ApiClient, response: httpx.Response) -> DatasetContent | HTTPValidationError:
+def _parse_response(
+    *, client: ApiClient, response: httpx.Response
+) -> LunaDatasetPreviewErrorResponse | Union["DatasetContent", "LunaDatasetPreview"]:
     if response.status_code == 200:
-        return DatasetContent.from_dict(response.json())
+
+        def _parse_response_200(data: object) -> Union["DatasetContent", "LunaDatasetPreview"]:
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                return DatasetContent.from_dict(data)
+
+            except:  # noqa: E722
+                pass
+            if not isinstance(data, dict):
+                raise TypeError()
+            return LunaDatasetPreview.from_dict(data)
+
+        return _parse_response_200(response.json())
+
+    if response.status_code == 404:
+        return LunaDatasetPreviewErrorResponse.from_dict(response.json())
+
+    if response.status_code == 412:
+        return LunaDatasetPreviewErrorResponse.from_dict(response.json())
 
     if response.status_code == 422:
-        return HTTPValidationError.from_dict(response.json())
+        return LunaDatasetPreviewErrorResponse.from_dict(response.json())
+
+    if response.status_code == 428:
+        return LunaDatasetPreviewErrorResponse.from_dict(response.json())
+
+    if response.status_code == 503:
+        return LunaDatasetPreviewErrorResponse.from_dict(response.json())
 
     # Handle common HTTP errors with actionable messages
     if response.status_code == 400:
@@ -78,7 +125,9 @@ def _parse_response(*, client: ApiClient, response: httpx.Response) -> DatasetCo
     raise errors.UnexpectedStatus(response.status_code, response.content)
 
 
-def _build_response(*, client: ApiClient, response: httpx.Response) -> Response[DatasetContent | HTTPValidationError]:
+def _build_response(
+    *, client: ApiClient, response: httpx.Response
+) -> Response[LunaDatasetPreviewErrorResponse | Union["DatasetContent", "LunaDatasetPreview"]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -91,17 +140,22 @@ def sync_detailed(
     dataset_id: str,
     *,
     client: ApiClient,
-    body: PreviewDatasetRequest,
+    body: Union["LunaDatasetPreviewRequest", "PreviewDatasetRequest"],
+    cursor: None | Unset | str = UNSET,
+    limit: None | Unset | int = UNSET,
     starting_token: Unset | int = 0,
-    limit: Unset | int = 100,
-) -> Response[DatasetContent | HTTPValidationError]:
+    if_match: None | Unset | str = UNSET,
+) -> Response[LunaDatasetPreviewErrorResponse | Union["DatasetContent", "LunaDatasetPreview"]]:
     """Preview Dataset.
 
     Args:
         dataset_id (str):
+        cursor (Union[None, Unset, str]):
+        limit (Union[None, Unset, int]): Defaults to 10 for semantic mappings and 100 for legacy
+            column_mapping.
         starting_token (Union[Unset, int]):  Default: 0.
-        limit (Union[Unset, int]):  Default: 100.
-        body (PreviewDatasetRequest):
+        if_match (Union[None, Unset, str]):
+        body (Union['LunaDatasetPreviewRequest', 'PreviewDatasetRequest']):
 
     Raises
     ------
@@ -110,9 +164,11 @@ def sync_detailed(
 
     Returns
     -------
-        Response[Union[DatasetContent, HTTPValidationError]]
+        Response[Union[LunaDatasetPreviewErrorResponse, Union['DatasetContent', 'LunaDatasetPreview']]]
     """
-    kwargs = _get_kwargs(dataset_id=dataset_id, body=body, starting_token=starting_token, limit=limit)
+    kwargs = _get_kwargs(
+        dataset_id=dataset_id, body=body, cursor=cursor, limit=limit, starting_token=starting_token, if_match=if_match
+    )
 
     response = client.request(**kwargs)
 
@@ -123,17 +179,22 @@ def sync(
     dataset_id: str,
     *,
     client: ApiClient,
-    body: PreviewDatasetRequest,
+    body: Union["LunaDatasetPreviewRequest", "PreviewDatasetRequest"],
+    cursor: None | Unset | str = UNSET,
+    limit: None | Unset | int = UNSET,
     starting_token: Unset | int = 0,
-    limit: Unset | int = 100,
-) -> DatasetContent | HTTPValidationError | None:
+    if_match: None | Unset | str = UNSET,
+) -> LunaDatasetPreviewErrorResponse | Union["DatasetContent", "LunaDatasetPreview"] | None:
     """Preview Dataset.
 
     Args:
         dataset_id (str):
+        cursor (Union[None, Unset, str]):
+        limit (Union[None, Unset, int]): Defaults to 10 for semantic mappings and 100 for legacy
+            column_mapping.
         starting_token (Union[Unset, int]):  Default: 0.
-        limit (Union[Unset, int]):  Default: 100.
-        body (PreviewDatasetRequest):
+        if_match (Union[None, Unset, str]):
+        body (Union['LunaDatasetPreviewRequest', 'PreviewDatasetRequest']):
 
     Raises
     ------
@@ -142,10 +203,16 @@ def sync(
 
     Returns
     -------
-        Union[DatasetContent, HTTPValidationError]
+        Union[LunaDatasetPreviewErrorResponse, Union['DatasetContent', 'LunaDatasetPreview']]
     """
     return sync_detailed(
-        dataset_id=dataset_id, client=client, body=body, starting_token=starting_token, limit=limit
+        dataset_id=dataset_id,
+        client=client,
+        body=body,
+        cursor=cursor,
+        limit=limit,
+        starting_token=starting_token,
+        if_match=if_match,
     ).parsed
 
 
@@ -153,17 +220,22 @@ async def asyncio_detailed(
     dataset_id: str,
     *,
     client: ApiClient,
-    body: PreviewDatasetRequest,
+    body: Union["LunaDatasetPreviewRequest", "PreviewDatasetRequest"],
+    cursor: None | Unset | str = UNSET,
+    limit: None | Unset | int = UNSET,
     starting_token: Unset | int = 0,
-    limit: Unset | int = 100,
-) -> Response[DatasetContent | HTTPValidationError]:
+    if_match: None | Unset | str = UNSET,
+) -> Response[LunaDatasetPreviewErrorResponse | Union["DatasetContent", "LunaDatasetPreview"]]:
     """Preview Dataset.
 
     Args:
         dataset_id (str):
+        cursor (Union[None, Unset, str]):
+        limit (Union[None, Unset, int]): Defaults to 10 for semantic mappings and 100 for legacy
+            column_mapping.
         starting_token (Union[Unset, int]):  Default: 0.
-        limit (Union[Unset, int]):  Default: 100.
-        body (PreviewDatasetRequest):
+        if_match (Union[None, Unset, str]):
+        body (Union['LunaDatasetPreviewRequest', 'PreviewDatasetRequest']):
 
     Raises
     ------
@@ -172,9 +244,11 @@ async def asyncio_detailed(
 
     Returns
     -------
-        Response[Union[DatasetContent, HTTPValidationError]]
+        Response[Union[LunaDatasetPreviewErrorResponse, Union['DatasetContent', 'LunaDatasetPreview']]]
     """
-    kwargs = _get_kwargs(dataset_id=dataset_id, body=body, starting_token=starting_token, limit=limit)
+    kwargs = _get_kwargs(
+        dataset_id=dataset_id, body=body, cursor=cursor, limit=limit, starting_token=starting_token, if_match=if_match
+    )
 
     response = await client.arequest(**kwargs)
 
@@ -185,17 +259,22 @@ async def asyncio(
     dataset_id: str,
     *,
     client: ApiClient,
-    body: PreviewDatasetRequest,
+    body: Union["LunaDatasetPreviewRequest", "PreviewDatasetRequest"],
+    cursor: None | Unset | str = UNSET,
+    limit: None | Unset | int = UNSET,
     starting_token: Unset | int = 0,
-    limit: Unset | int = 100,
-) -> DatasetContent | HTTPValidationError | None:
+    if_match: None | Unset | str = UNSET,
+) -> LunaDatasetPreviewErrorResponse | Union["DatasetContent", "LunaDatasetPreview"] | None:
     """Preview Dataset.
 
     Args:
         dataset_id (str):
+        cursor (Union[None, Unset, str]):
+        limit (Union[None, Unset, int]): Defaults to 10 for semantic mappings and 100 for legacy
+            column_mapping.
         starting_token (Union[Unset, int]):  Default: 0.
-        limit (Union[Unset, int]):  Default: 100.
-        body (PreviewDatasetRequest):
+        if_match (Union[None, Unset, str]):
+        body (Union['LunaDatasetPreviewRequest', 'PreviewDatasetRequest']):
 
     Raises
     ------
@@ -204,10 +283,16 @@ async def asyncio(
 
     Returns
     -------
-        Union[DatasetContent, HTTPValidationError]
+        Union[LunaDatasetPreviewErrorResponse, Union['DatasetContent', 'LunaDatasetPreview']]
     """
     return (
         await asyncio_detailed(
-            dataset_id=dataset_id, client=client, body=body, starting_token=starting_token, limit=limit
+            dataset_id=dataset_id,
+            client=client,
+            body=body,
+            cursor=cursor,
+            limit=limit,
+            starting_token=starting_token,
+            if_match=if_match,
         )
     ).parsed

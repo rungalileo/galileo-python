@@ -23,39 +23,41 @@ class ValidateLLMScorerDatasetRequest:
 
     Attributes
     ----------
+        dataset_id (str):
         query (str):
         response (str):
         chain_poll_template (ChainPollTemplate): Template for a chainpoll metric prompt,
             containing all the info necessary to send a chainpoll prompt.
         scorer_configuration (GeneratedScorerConfiguration):
         user_prompt (str):
-        dataset_id (str):
-        normalized_input (Union[None, Unset, list[Union['FileContentPart', 'TextContentPart']]]): Optional multimodal
-            content parts. When set, replaces the text-only query/response formatting in the validation job so that file
-            content is passed through to the LLM.
         dataset_version_index (Union[None, Unset, int]):
         limit (Union[Unset, int]): Maximum number of dataset rows to process. Default: 100.
         starting_token (Union[None, Unset, int]): Pagination offset into dataset rows.
+        normalized_input (Union[None, Unset, list[Union['FileContentPart', 'TextContentPart']]]): Optional multimodal
+            content parts. When set, replaces the text-only query/response formatting in the validation job so that file
+            content is passed through to the LLM.
         sort (Union['ValidateLLMScorerDatasetRequestSortType0', None, Unset]): Optional sort configuration for dataset
             rows.
     """
 
+    dataset_id: str
     query: str
     response: str
     chain_poll_template: "ChainPollTemplate"
     scorer_configuration: "GeneratedScorerConfiguration"
     user_prompt: str
-    dataset_id: str
-    normalized_input: None | Unset | list[Union["FileContentPart", "TextContentPart"]] = UNSET
     dataset_version_index: None | Unset | int = UNSET
     limit: Unset | int = 100
     starting_token: None | Unset | int = UNSET
+    normalized_input: None | Unset | list[Union["FileContentPart", "TextContentPart"]] = UNSET
     sort: Union["ValidateLLMScorerDatasetRequestSortType0", None, Unset] = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.text_content_part import TextContentPart
         from ..models.validate_llm_scorer_dataset_request_sort_type_0 import ValidateLLMScorerDatasetRequestSortType0
+
+        dataset_id = self.dataset_id
 
         query = self.query
 
@@ -67,7 +69,13 @@ class ValidateLLMScorerDatasetRequest:
 
         user_prompt = self.user_prompt
 
-        dataset_id = self.dataset_id
+        dataset_version_index: None | Unset | int
+        dataset_version_index = UNSET if isinstance(self.dataset_version_index, Unset) else self.dataset_version_index
+
+        limit = self.limit
+
+        starting_token: None | Unset | int
+        starting_token = UNSET if isinstance(self.starting_token, Unset) else self.starting_token
 
         normalized_input: None | Unset | list[dict[str, Any]]
         if isinstance(self.normalized_input, Unset):
@@ -86,14 +94,6 @@ class ValidateLLMScorerDatasetRequest:
         else:
             normalized_input = self.normalized_input
 
-        dataset_version_index: None | Unset | int
-        dataset_version_index = UNSET if isinstance(self.dataset_version_index, Unset) else self.dataset_version_index
-
-        limit = self.limit
-
-        starting_token: None | Unset | int
-        starting_token = UNSET if isinstance(self.starting_token, Unset) else self.starting_token
-
         sort: None | Unset | dict[str, Any]
         if isinstance(self.sort, Unset):
             sort = UNSET
@@ -106,22 +106,22 @@ class ValidateLLMScorerDatasetRequest:
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
+                "dataset_id": dataset_id,
                 "query": query,
                 "response": response,
                 "chain_poll_template": chain_poll_template,
                 "scorer_configuration": scorer_configuration,
                 "user_prompt": user_prompt,
-                "dataset_id": dataset_id,
             }
         )
-        if normalized_input is not UNSET:
-            field_dict["normalized_input"] = normalized_input
         if dataset_version_index is not UNSET:
             field_dict["dataset_version_index"] = dataset_version_index
         if limit is not UNSET:
             field_dict["limit"] = limit
         if starting_token is not UNSET:
             field_dict["starting_token"] = starting_token
+        if normalized_input is not UNSET:
+            field_dict["normalized_input"] = normalized_input
         if sort is not UNSET:
             field_dict["sort"] = sort
 
@@ -136,6 +136,8 @@ class ValidateLLMScorerDatasetRequest:
         from ..models.validate_llm_scorer_dataset_request_sort_type_0 import ValidateLLMScorerDatasetRequestSortType0
 
         d = dict(src_dict)
+        dataset_id = d.pop("dataset_id")
+
         query = d.pop("query")
 
         response = d.pop("response")
@@ -146,7 +148,25 @@ class ValidateLLMScorerDatasetRequest:
 
         user_prompt = d.pop("user_prompt")
 
-        dataset_id = d.pop("dataset_id")
+        def _parse_dataset_version_index(data: object) -> None | Unset | int:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | Unset | int, data)
+
+        dataset_version_index = _parse_dataset_version_index(d.pop("dataset_version_index", UNSET))
+
+        limit = d.pop("limit", UNSET)
+
+        def _parse_starting_token(data: object) -> None | Unset | int:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | Unset | int, data)
+
+        starting_token = _parse_starting_token(d.pop("starting_token", UNSET))
 
         def _parse_normalized_input(data: object) -> None | Unset | list[Union["FileContentPart", "TextContentPart"]]:
             if data is None:
@@ -187,26 +207,6 @@ class ValidateLLMScorerDatasetRequest:
 
         normalized_input = _parse_normalized_input(d.pop("normalized_input", UNSET))
 
-        def _parse_dataset_version_index(data: object) -> None | Unset | int:
-            if data is None:
-                return data
-            if isinstance(data, Unset):
-                return data
-            return cast(None | Unset | int, data)
-
-        dataset_version_index = _parse_dataset_version_index(d.pop("dataset_version_index", UNSET))
-
-        limit = d.pop("limit", UNSET)
-
-        def _parse_starting_token(data: object) -> None | Unset | int:
-            if data is None:
-                return data
-            if isinstance(data, Unset):
-                return data
-            return cast(None | Unset | int, data)
-
-        starting_token = _parse_starting_token(d.pop("starting_token", UNSET))
-
         def _parse_sort(data: object) -> Union["ValidateLLMScorerDatasetRequestSortType0", None, Unset]:
             if data is None:
                 return data
@@ -224,16 +224,16 @@ class ValidateLLMScorerDatasetRequest:
         sort = _parse_sort(d.pop("sort", UNSET))
 
         validate_llm_scorer_dataset_request = cls(
+            dataset_id=dataset_id,
             query=query,
             response=response,
             chain_poll_template=chain_poll_template,
             scorer_configuration=scorer_configuration,
             user_prompt=user_prompt,
-            dataset_id=dataset_id,
-            normalized_input=normalized_input,
             dataset_version_index=dataset_version_index,
             limit=limit,
             starting_token=starting_token,
+            normalized_input=normalized_input,
             sort=sort,
         )
 

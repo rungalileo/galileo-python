@@ -1,5 +1,5 @@
 from http import HTTPStatus
-from typing import Any
+from typing import Any, Literal
 
 import httpx
 
@@ -27,7 +27,7 @@ from ...types import UNSET, Response, Unset
 def _get_kwargs(
     *,
     body: ProjectCollectionParams,
-    actions: Unset | list[ProjectAction] = UNSET,
+    actions: Unset | list[Literal["update"] | ProjectAction] = UNSET,
     starting_token: Unset | int = 0,
     limit: Unset | int = 100,
 ) -> dict[str, Any]:
@@ -35,11 +35,15 @@ def _get_kwargs(
 
     params: dict[str, Any] = {}
 
-    json_actions: Unset | list[str] = UNSET
+    json_actions: Unset | list[Literal["update"] | str] = UNSET
     if not isinstance(actions, Unset):
         json_actions = []
         for actions_item_data in actions:
-            actions_item = actions_item_data.value
+            actions_item: Literal["update"] | str
+            if isinstance(actions_item_data, ProjectAction):
+                actions_item = actions_item_data.value
+            else:
+                actions_item = actions_item_data
             json_actions.append(actions_item)
 
     params["actions"] = json_actions
@@ -109,7 +113,7 @@ def sync_detailed(
     *,
     client: ApiClient,
     body: ProjectCollectionParams,
-    actions: Unset | list[ProjectAction] = UNSET,
+    actions: Unset | list[Literal["update"] | ProjectAction] = UNSET,
     starting_token: Unset | int = 0,
     limit: Unset | int = 100,
 ) -> Response[GetProjectsPaginatedResponse | HTTPValidationError]:
@@ -120,8 +124,8 @@ def sync_detailed(
     If provided, filters on project_name and project_type.
 
     Args:
-        actions (Union[Unset, list[ProjectAction]]): Actions to include in the 'permissions'
-            field.
+        actions (Union[Unset, list[Union[Literal['update'], ProjectAction]]]): Actions to include
+            in 'permissions'. Deprecated 'update' and log access actions are ignored.
         starting_token (Union[Unset, int]):  Default: 0.
         limit (Union[Unset, int]):  Default: 100.
         body (ProjectCollectionParams):
@@ -146,7 +150,7 @@ def sync(
     *,
     client: ApiClient,
     body: ProjectCollectionParams,
-    actions: Unset | list[ProjectAction] = UNSET,
+    actions: Unset | list[Literal["update"] | ProjectAction] = UNSET,
     starting_token: Unset | int = 0,
     limit: Unset | int = 100,
 ) -> GetProjectsPaginatedResponse | HTTPValidationError | None:
@@ -157,8 +161,8 @@ def sync(
     If provided, filters on project_name and project_type.
 
     Args:
-        actions (Union[Unset, list[ProjectAction]]): Actions to include in the 'permissions'
-            field.
+        actions (Union[Unset, list[Union[Literal['update'], ProjectAction]]]): Actions to include
+            in 'permissions'. Deprecated 'update' and log access actions are ignored.
         starting_token (Union[Unset, int]):  Default: 0.
         limit (Union[Unset, int]):  Default: 100.
         body (ProjectCollectionParams):
@@ -179,7 +183,7 @@ async def asyncio_detailed(
     *,
     client: ApiClient,
     body: ProjectCollectionParams,
-    actions: Unset | list[ProjectAction] = UNSET,
+    actions: Unset | list[Literal["update"] | ProjectAction] = UNSET,
     starting_token: Unset | int = 0,
     limit: Unset | int = 100,
 ) -> Response[GetProjectsPaginatedResponse | HTTPValidationError]:
@@ -190,8 +194,8 @@ async def asyncio_detailed(
     If provided, filters on project_name and project_type.
 
     Args:
-        actions (Union[Unset, list[ProjectAction]]): Actions to include in the 'permissions'
-            field.
+        actions (Union[Unset, list[Union[Literal['update'], ProjectAction]]]): Actions to include
+            in 'permissions'. Deprecated 'update' and log access actions are ignored.
         starting_token (Union[Unset, int]):  Default: 0.
         limit (Union[Unset, int]):  Default: 100.
         body (ProjectCollectionParams):
@@ -216,7 +220,7 @@ async def asyncio(
     *,
     client: ApiClient,
     body: ProjectCollectionParams,
-    actions: Unset | list[ProjectAction] = UNSET,
+    actions: Unset | list[Literal["update"] | ProjectAction] = UNSET,
     starting_token: Unset | int = 0,
     limit: Unset | int = 100,
 ) -> GetProjectsPaginatedResponse | HTTPValidationError | None:
@@ -227,8 +231,8 @@ async def asyncio(
     If provided, filters on project_name and project_type.
 
     Args:
-        actions (Union[Unset, list[ProjectAction]]): Actions to include in the 'permissions'
-            field.
+        actions (Union[Unset, list[Union[Literal['update'], ProjectAction]]]): Actions to include
+            in 'permissions'. Deprecated 'update' and log access actions are ignored.
         starting_token (Union[Unset, int]):  Default: 0.
         limit (Union[Unset, int]):  Default: 100.
         body (ProjectCollectionParams):

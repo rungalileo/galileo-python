@@ -7,7 +7,9 @@ from attrs import field as _attrs_field
 from dateutil.parser import isoparse
 
 from ..models.agent_type import AgentType
+from ..models.annotation_status import AnnotationStatus
 from ..models.content_modality import ContentModality
+from ..models.left_out_reason import LeftOutReason
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
@@ -81,15 +83,24 @@ class ExtendedAgentSpanRecord:
             the queue
         annotation_queue_ids (Union[Unset, list[str]]): IDs of annotation queues this record is in
         fully_annotated (Union[None, Unset, bool]): Whether every field is annotated by every annotator in the queue
+        annotation_status (Union[AnnotationStatus, None, Unset]): Annotation review status of the record
+        annotated_members (Union[None, Unset, list[str]]): Emails of tracked queue members who rated the record
         progress_message (Union[Unset, str]): Runner progress text written directly to CH span Default: ''.
         error_message (Union[Unset, str]): Runner error text written directly to CH span Default: ''.
         metric_info (Union['ExtendedAgentSpanRecordMetricInfoType0', None, Unset]): Detailed information about the
             metrics associated with this trace or span
         files (Union['ExtendedAgentSpanRecordFilesType0', None, Unset]): File metadata keyed by file ID for files
             associated with this record
+        is_placeholder (Union[Unset, bool]): Whether this span is not stored but stands in for a parent span missing
+            from its trace Default: False.
+        left_out_reason (Union[LeftOutReason, None, Unset]): Set when the tree cannot place this span under its parent,
+            so it sits at the trace root instead. child_of_leaf_span: an ancestor is an llm or control span. unreachable:
+            its chain of parents never reaches the trace. Detail trees never set no_trace_row: a stub_trace root shows that
+            case.
         is_complete (Union[Unset, bool]): Whether the parent trace is complete or not Default: True.
         step_number (Union[None, Unset, int]): Topological step number of the span.
         agent_type (Union[Unset, AgentType]):
+        agent_name (Union[None, Unset, str]): Name of the agent.
     """
 
     id: str
@@ -142,13 +153,18 @@ class ExtendedAgentSpanRecord:
     overall_annotation_agreement: None | Unset | float = UNSET
     annotation_queue_ids: Unset | list[str] = UNSET
     fully_annotated: None | Unset | bool = UNSET
+    annotation_status: AnnotationStatus | None | Unset = UNSET
+    annotated_members: None | Unset | list[str] = UNSET
     progress_message: Unset | str = ""
     error_message: Unset | str = ""
     metric_info: Union["ExtendedAgentSpanRecordMetricInfoType0", None, Unset] = UNSET
     files: Union["ExtendedAgentSpanRecordFilesType0", None, Unset] = UNSET
+    is_placeholder: Unset | bool = False
+    left_out_reason: LeftOutReason | None | Unset = UNSET
     is_complete: Unset | bool = True
     step_number: None | Unset | int = UNSET
     agent_type: Unset | AgentType = UNSET
+    agent_name: None | Unset | str = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -364,6 +380,23 @@ class ExtendedAgentSpanRecord:
         fully_annotated: None | Unset | bool
         fully_annotated = UNSET if isinstance(self.fully_annotated, Unset) else self.fully_annotated
 
+        annotation_status: None | Unset | str
+        if isinstance(self.annotation_status, Unset):
+            annotation_status = UNSET
+        elif isinstance(self.annotation_status, AnnotationStatus):
+            annotation_status = self.annotation_status.value
+        else:
+            annotation_status = self.annotation_status
+
+        annotated_members: None | Unset | list[str]
+        if isinstance(self.annotated_members, Unset):
+            annotated_members = UNSET
+        elif isinstance(self.annotated_members, list):
+            annotated_members = self.annotated_members
+
+        else:
+            annotated_members = self.annotated_members
+
         progress_message = self.progress_message
 
         error_message = self.error_message
@@ -384,6 +417,16 @@ class ExtendedAgentSpanRecord:
         else:
             files = self.files
 
+        is_placeholder = self.is_placeholder
+
+        left_out_reason: None | Unset | str
+        if isinstance(self.left_out_reason, Unset):
+            left_out_reason = UNSET
+        elif isinstance(self.left_out_reason, LeftOutReason):
+            left_out_reason = self.left_out_reason.value
+        else:
+            left_out_reason = self.left_out_reason
+
         is_complete = self.is_complete
 
         step_number: None | Unset | int
@@ -392,6 +435,9 @@ class ExtendedAgentSpanRecord:
         agent_type: Unset | str = UNSET
         if not isinstance(self.agent_type, Unset):
             agent_type = self.agent_type.value
+
+        agent_name: None | Unset | str
+        agent_name = UNSET if isinstance(self.agent_name, Unset) else self.agent_name
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
@@ -456,6 +502,10 @@ class ExtendedAgentSpanRecord:
             field_dict["annotation_queue_ids"] = annotation_queue_ids
         if fully_annotated is not UNSET:
             field_dict["fully_annotated"] = fully_annotated
+        if annotation_status is not UNSET:
+            field_dict["annotation_status"] = annotation_status
+        if annotated_members is not UNSET:
+            field_dict["annotated_members"] = annotated_members
         if progress_message is not UNSET:
             field_dict["progress_message"] = progress_message
         if error_message is not UNSET:
@@ -464,12 +514,18 @@ class ExtendedAgentSpanRecord:
             field_dict["metric_info"] = metric_info
         if files is not UNSET:
             field_dict["files"] = files
+        if is_placeholder is not UNSET:
+            field_dict["is_placeholder"] = is_placeholder
+        if left_out_reason is not UNSET:
+            field_dict["left_out_reason"] = left_out_reason
         if is_complete is not UNSET:
             field_dict["is_complete"] = is_complete
         if step_number is not UNSET:
             field_dict["step_number"] = step_number
         if agent_type is not UNSET:
             field_dict["agent_type"] = agent_type
+        if agent_name is not UNSET:
+            field_dict["agent_name"] = agent_name
 
         return field_dict
 
@@ -942,6 +998,38 @@ class ExtendedAgentSpanRecord:
 
         fully_annotated = _parse_fully_annotated(d.pop("fully_annotated", UNSET))
 
+        def _parse_annotation_status(data: object) -> AnnotationStatus | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                return AnnotationStatus(data)
+
+            except:  # noqa: E722
+                pass
+            return cast(AnnotationStatus | None | Unset, data)
+
+        annotation_status = _parse_annotation_status(d.pop("annotation_status", UNSET))
+
+        def _parse_annotated_members(data: object) -> None | Unset | list[str]:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, list):
+                    raise TypeError()
+                return cast(list[str], data)
+
+            except:  # noqa: E722
+                pass
+            return cast(None | Unset | list[str], data)
+
+        annotated_members = _parse_annotated_members(d.pop("annotated_members", UNSET))
+
         progress_message = d.pop("progress_message", UNSET)
 
         error_message = d.pop("error_message", UNSET)
@@ -1090,6 +1178,24 @@ class ExtendedAgentSpanRecord:
 
         files = _parse_files(d.pop("files", UNSET))
 
+        is_placeholder = d.pop("is_placeholder", UNSET)
+
+        def _parse_left_out_reason(data: object) -> LeftOutReason | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                return LeftOutReason(data)
+
+            except:  # noqa: E722
+                pass
+            return cast(LeftOutReason | None | Unset, data)
+
+        left_out_reason = _parse_left_out_reason(d.pop("left_out_reason", UNSET))
+
         is_complete = d.pop("is_complete", UNSET)
 
         def _parse_step_number(data: object) -> None | Unset | int:
@@ -1104,6 +1210,15 @@ class ExtendedAgentSpanRecord:
         _agent_type = d.pop("agent_type", UNSET)
         agent_type: Unset | AgentType
         agent_type = UNSET if isinstance(_agent_type, Unset) else AgentType(_agent_type)
+
+        def _parse_agent_name(data: object) -> None | Unset | str:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | Unset | str, data)
+
+        agent_name = _parse_agent_name(d.pop("agent_name", UNSET))
 
         extended_agent_span_record = cls(
             id=id,
@@ -1140,13 +1255,18 @@ class ExtendedAgentSpanRecord:
             overall_annotation_agreement=overall_annotation_agreement,
             annotation_queue_ids=annotation_queue_ids,
             fully_annotated=fully_annotated,
+            annotation_status=annotation_status,
+            annotated_members=annotated_members,
             progress_message=progress_message,
             error_message=error_message,
             metric_info=metric_info,
             files=files,
+            is_placeholder=is_placeholder,
+            left_out_reason=left_out_reason,
             is_complete=is_complete,
             step_number=step_number,
             agent_type=agent_type,
+            agent_name=agent_name,
         )
 
         extended_agent_span_record.additional_properties = d

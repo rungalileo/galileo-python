@@ -7,7 +7,7 @@ from attrs import field as _attrs_field
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
-    from ..models.scorer_config import ScorerConfig
+    from ..models.runtime_scorer_config import RuntimeScorerConfig
     from ..models.segment_filter import SegmentFilter
 
 
@@ -19,15 +19,24 @@ class MetricSettingsRequest:
     """
     Attributes
     ----------
-        scorers (Union[None, Unset, list['ScorerConfig']]): List of Galileo scorers to enable.
+        expected_settings_revision (Union[None, Unset, str]): Revision read before replacing settings. A stale revision
+            returns 409.
+        scorers (Union[None, Unset, list['RuntimeScorerConfig']]): List of Galileo scorers to enable.
         segment_filters (Union[None, Unset, list['SegmentFilter']]): List of segment filters to apply to the run.
     """
 
-    scorers: None | Unset | list["ScorerConfig"] = UNSET
+    expected_settings_revision: None | Unset | str = UNSET
+    scorers: None | Unset | list["RuntimeScorerConfig"] = UNSET
     segment_filters: None | Unset | list["SegmentFilter"] = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
+        expected_settings_revision: None | Unset | str
+        if isinstance(self.expected_settings_revision, Unset):
+            expected_settings_revision = UNSET
+        else:
+            expected_settings_revision = self.expected_settings_revision
+
         scorers: None | Unset | list[dict[str, Any]]
         if isinstance(self.scorers, Unset):
             scorers = UNSET
@@ -55,6 +64,8 @@ class MetricSettingsRequest:
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update({})
+        if expected_settings_revision is not UNSET:
+            field_dict["expected_settings_revision"] = expected_settings_revision
         if scorers is not UNSET:
             field_dict["scorers"] = scorers
         if segment_filters is not UNSET:
@@ -64,12 +75,21 @@ class MetricSettingsRequest:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.scorer_config import ScorerConfig
+        from ..models.runtime_scorer_config import RuntimeScorerConfig
         from ..models.segment_filter import SegmentFilter
 
         d = dict(src_dict)
 
-        def _parse_scorers(data: object) -> None | Unset | list["ScorerConfig"]:
+        def _parse_expected_settings_revision(data: object) -> None | Unset | str:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | Unset | str, data)
+
+        expected_settings_revision = _parse_expected_settings_revision(d.pop("expected_settings_revision", UNSET))
+
+        def _parse_scorers(data: object) -> None | Unset | list["RuntimeScorerConfig"]:
             if data is None:
                 return data
             if isinstance(data, Unset):
@@ -80,14 +100,14 @@ class MetricSettingsRequest:
                 scorers_type_0 = []
                 _scorers_type_0 = data
                 for scorers_type_0_item_data in _scorers_type_0:
-                    scorers_type_0_item = ScorerConfig.from_dict(scorers_type_0_item_data)
+                    scorers_type_0_item = RuntimeScorerConfig.from_dict(scorers_type_0_item_data)
 
                     scorers_type_0.append(scorers_type_0_item)
 
                 return scorers_type_0
             except:  # noqa: E722
                 pass
-            return cast(None | Unset | list["ScorerConfig"], data)
+            return cast(None | Unset | list["RuntimeScorerConfig"], data)
 
         scorers = _parse_scorers(d.pop("scorers", UNSET))
 
@@ -113,7 +133,9 @@ class MetricSettingsRequest:
 
         segment_filters = _parse_segment_filters(d.pop("segment_filters", UNSET))
 
-        metric_settings_request = cls(scorers=scorers, segment_filters=segment_filters)
+        metric_settings_request = cls(
+            expected_settings_revision=expected_settings_revision, scorers=scorers, segment_filters=segment_filters
+        )
 
         metric_settings_request.additional_properties = d
         return metric_settings_request

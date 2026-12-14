@@ -7,6 +7,9 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 from .. import types
+from ..models.body_validate_code_scorer_dataset_scorers_code_validate_dataset_post_score_type_type_0 import (
+    BodyValidateCodeScorerDatasetScorersCodeValidateDatasetPostScoreTypeType0,
+)
 from ..types import UNSET, File, Unset
 
 T = TypeVar("T", bound="BodyValidateCodeScorerDatasetScorersCodeValidateDatasetPost")
@@ -17,30 +20,30 @@ class BodyValidateCodeScorerDatasetScorersCodeValidateDatasetPost:
     """
     Attributes
     ----------
-        file (File):
         dataset_id (UUID):
+        file (File):
         dataset_version_index (Union[None, Unset, int]):
         limit (Union[Unset, int]):  Default: 100.
         starting_token (Union[None, Unset, int]):
         required_scorers (Union[None, Unset, list[str], str]):
         scoreable_node_types (Union[None, Unset, list[str], str]):
-        score_type (Union[None, Unset, str]):
+        score_type (Union[BodyValidateCodeScorerDatasetScorersCodeValidateDatasetPostScoreTypeType0, None, Unset]):
     """
 
-    file: File
     dataset_id: UUID
+    file: File
     dataset_version_index: None | Unset | int = UNSET
     limit: Unset | int = 100
     starting_token: None | Unset | int = UNSET
     required_scorers: None | Unset | list[str] | str = UNSET
     scoreable_node_types: None | Unset | list[str] | str = UNSET
-    score_type: None | Unset | str = UNSET
+    score_type: BodyValidateCodeScorerDatasetScorersCodeValidateDatasetPostScoreTypeType0 | None | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        file = self.file.to_tuple()
-
         dataset_id = str(self.dataset_id)
+
+        file = self.file.to_tuple()
 
         dataset_version_index: None | Unset | int
         dataset_version_index = UNSET if isinstance(self.dataset_version_index, Unset) else self.dataset_version_index
@@ -69,11 +72,16 @@ class BodyValidateCodeScorerDatasetScorersCodeValidateDatasetPost:
             scoreable_node_types = self.scoreable_node_types
 
         score_type: None | Unset | str
-        score_type = UNSET if isinstance(self.score_type, Unset) else self.score_type
+        if isinstance(self.score_type, Unset):
+            score_type = UNSET
+        elif isinstance(self.score_type, BodyValidateCodeScorerDatasetScorersCodeValidateDatasetPostScoreTypeType0):
+            score_type = self.score_type.value
+        else:
+            score_type = self.score_type
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
-        field_dict.update({"file": file, "dataset_id": dataset_id})
+        field_dict.update({"dataset_id": dataset_id, "file": file})
         if dataset_version_index is not UNSET:
             field_dict["dataset_version_index"] = dataset_version_index
         if limit is not UNSET:
@@ -92,9 +100,9 @@ class BodyValidateCodeScorerDatasetScorersCodeValidateDatasetPost:
     def to_multipart(self) -> types.RequestFiles:
         files: types.RequestFiles = []
 
-        files.append(("file", self.file.to_tuple()))
-
         files.append(("dataset_id", (None, str(self.dataset_id), "text/plain")))
+
+        files.append(("file", self.file.to_tuple()))
 
         if not isinstance(self.dataset_version_index, Unset):
             if isinstance(self.dataset_version_index, int):
@@ -137,8 +145,8 @@ class BodyValidateCodeScorerDatasetScorersCodeValidateDatasetPost:
                 files.append(("scoreable_node_types", (None, str(self.scoreable_node_types).encode(), "text/plain")))
 
         if not isinstance(self.score_type, Unset):
-            if isinstance(self.score_type, str):
-                files.append(("score_type", (None, str(self.score_type).encode(), "text/plain")))
+            if isinstance(self.score_type, BodyValidateCodeScorerDatasetScorersCodeValidateDatasetPostScoreTypeType0):
+                files.append(("score_type", (None, str(self.score_type.value).encode(), "text/plain")))
             else:
                 files.append(("score_type", (None, str(self.score_type).encode(), "text/plain")))
 
@@ -150,9 +158,9 @@ class BodyValidateCodeScorerDatasetScorersCodeValidateDatasetPost:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
-        file = File(payload=BytesIO(d.pop("file")))
-
         dataset_id = UUID(d.pop("dataset_id"))
+
+        file = File(payload=BytesIO(d.pop("file")))
 
         def _parse_dataset_version_index(data: object) -> None | Unset | int:
             if data is None:
@@ -206,18 +214,27 @@ class BodyValidateCodeScorerDatasetScorersCodeValidateDatasetPost:
 
         scoreable_node_types = _parse_scoreable_node_types(d.pop("scoreable_node_types", UNSET))
 
-        def _parse_score_type(data: object) -> None | Unset | str:
+        def _parse_score_type(
+            data: object,
+        ) -> BodyValidateCodeScorerDatasetScorersCodeValidateDatasetPostScoreTypeType0 | None | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
                 return data
-            return cast(None | Unset | str, data)
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                return BodyValidateCodeScorerDatasetScorersCodeValidateDatasetPostScoreTypeType0(data)
+
+            except:  # noqa: E722
+                pass
+            return cast(BodyValidateCodeScorerDatasetScorersCodeValidateDatasetPostScoreTypeType0 | None | Unset, data)
 
         score_type = _parse_score_type(d.pop("score_type", UNSET))
 
         body_validate_code_scorer_dataset_scorers_code_validate_dataset_post = cls(
-            file=file,
             dataset_id=dataset_id,
+            file=file,
             dataset_version_index=dataset_version_index,
             limit=limit,
             starting_token=starting_token,

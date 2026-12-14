@@ -7,7 +7,6 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 from dateutil.parser import isoparse
 
-from ..models.scorer_type import ScorerType
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
@@ -15,7 +14,6 @@ if TYPE_CHECKING:
     from ..models.feedback_aggregate import FeedbackAggregate
     from ..models.feedback_rating_db import FeedbackRatingDB
     from ..models.hallucination_segment import HallucinationSegment
-    from ..models.metric_critique_columnar import MetricCritiqueColumnar
     from ..models.metric_roll_up_metadata_type_0 import MetricRollUpMetadataType0
     from ..models.metric_roll_up_roll_up_metrics import MetricRollUpRollUpMetrics
     from ..models.segment import Segment
@@ -37,17 +35,21 @@ class MetricRollUp:
             'FeedbackRatingDB', 'HallucinationSegment', 'Segment', None, UUID, bool, datetime.datetime, float, int, str]]]],
             str]):
         status_type (Union[Literal['roll_up'], Unset]):  Default: 'roll_up'.
-        scorer_type (Union[None, ScorerType, Unset]):
         metric_key_alias (Union[None, Unset, str]):
         explanation (Union[None, Unset, str]):
         cost (Union[None, Unset, float]):
         model_alias (Union[None, Unset, str]):
         num_judges (Union[None, Unset, int]):
         multijudge_average (Union[None, Unset, float]):
+        boolean_from_prob (Union[None, Unset, bool]): The Boolean verdict a probability-scored Evaluator's confidence
+            implies. Additional to `value`, which keeps carrying the confidence itself. Absent on a rolled-up parent, which
+            carries counts of its children's verdicts instead.
         input_tokens (Union[None, Unset, int]):
         output_tokens (Union[None, Unset, int]):
         total_tokens (Union[None, Unset, int]):
-        critique (Union['MetricCritiqueColumnar', None, Unset]):
+        batch_size (Union[None, Unset, int]): Number of questions the provider call that produced this value answered, 1
+            or more. Above 1, `cost` and the token counts are this metric's share of that call. Absent on rolled-up parents,
+            on non-decision metrics, and on decision results written before batching.
         metadata (Union['MetricRollUpMetadataType0', None, Unset]): Optional per-row context returned alongside the
             score by code-based scorers that return a (score, metadata) tuple. Sourced from the {metric_name}_metadata
             auxiliary key, which is stored as a JSON string in ClickHouse.
@@ -124,17 +126,17 @@ class MetricRollUp:
         str,
     ]
     status_type: Literal["roll_up"] | Unset = "roll_up"
-    scorer_type: None | ScorerType | Unset = UNSET
     metric_key_alias: None | Unset | str = UNSET
     explanation: None | Unset | str = UNSET
     cost: None | Unset | float = UNSET
     model_alias: None | Unset | str = UNSET
     num_judges: None | Unset | int = UNSET
     multijudge_average: None | Unset | float = UNSET
+    boolean_from_prob: None | Unset | bool = UNSET
     input_tokens: None | Unset | int = UNSET
     output_tokens: None | Unset | int = UNSET
     total_tokens: None | Unset | int = UNSET
-    critique: Union["MetricCritiqueColumnar", None, Unset] = UNSET
+    batch_size: None | Unset | int = UNSET
     metadata: Union["MetricRollUpMetadataType0", None, Unset] = UNSET
     roll_up_metrics: Union[Unset, "MetricRollUpRollUpMetrics"] = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -144,7 +146,6 @@ class MetricRollUp:
         from ..models.feedback_aggregate import FeedbackAggregate
         from ..models.feedback_rating_db import FeedbackRatingDB
         from ..models.hallucination_segment import HallucinationSegment
-        from ..models.metric_critique_columnar import MetricCritiqueColumnar
         from ..models.metric_roll_up_metadata_type_0 import MetricRollUpMetadataType0
         from ..models.segment import Segment
 
@@ -233,14 +234,6 @@ class MetricRollUp:
 
         status_type = self.status_type
 
-        scorer_type: None | Unset | str
-        if isinstance(self.scorer_type, Unset):
-            scorer_type = UNSET
-        elif isinstance(self.scorer_type, ScorerType):
-            scorer_type = self.scorer_type.value
-        else:
-            scorer_type = self.scorer_type
-
         metric_key_alias: None | Unset | str
         metric_key_alias = UNSET if isinstance(self.metric_key_alias, Unset) else self.metric_key_alias
 
@@ -259,6 +252,9 @@ class MetricRollUp:
         multijudge_average: None | Unset | float
         multijudge_average = UNSET if isinstance(self.multijudge_average, Unset) else self.multijudge_average
 
+        boolean_from_prob: None | Unset | bool
+        boolean_from_prob = UNSET if isinstance(self.boolean_from_prob, Unset) else self.boolean_from_prob
+
         input_tokens: None | Unset | int
         input_tokens = UNSET if isinstance(self.input_tokens, Unset) else self.input_tokens
 
@@ -268,13 +264,8 @@ class MetricRollUp:
         total_tokens: None | Unset | int
         total_tokens = UNSET if isinstance(self.total_tokens, Unset) else self.total_tokens
 
-        critique: None | Unset | dict[str, Any]
-        if isinstance(self.critique, Unset):
-            critique = UNSET
-        elif isinstance(self.critique, MetricCritiqueColumnar):
-            critique = self.critique.to_dict()
-        else:
-            critique = self.critique
+        batch_size: None | Unset | int
+        batch_size = UNSET if isinstance(self.batch_size, Unset) else self.batch_size
 
         metadata: None | Unset | dict[str, Any]
         if isinstance(self.metadata, Unset):
@@ -293,8 +284,6 @@ class MetricRollUp:
         field_dict.update({"value": value})
         if status_type is not UNSET:
             field_dict["status_type"] = status_type
-        if scorer_type is not UNSET:
-            field_dict["scorer_type"] = scorer_type
         if metric_key_alias is not UNSET:
             field_dict["metric_key_alias"] = metric_key_alias
         if explanation is not UNSET:
@@ -307,14 +296,16 @@ class MetricRollUp:
             field_dict["num_judges"] = num_judges
         if multijudge_average is not UNSET:
             field_dict["multijudge_average"] = multijudge_average
+        if boolean_from_prob is not UNSET:
+            field_dict["boolean_from_prob"] = boolean_from_prob
         if input_tokens is not UNSET:
             field_dict["input_tokens"] = input_tokens
         if output_tokens is not UNSET:
             field_dict["output_tokens"] = output_tokens
         if total_tokens is not UNSET:
             field_dict["total_tokens"] = total_tokens
-        if critique is not UNSET:
-            field_dict["critique"] = critique
+        if batch_size is not UNSET:
+            field_dict["batch_size"] = batch_size
         if metadata is not UNSET:
             field_dict["metadata"] = metadata
         if roll_up_metrics is not UNSET:
@@ -328,7 +319,6 @@ class MetricRollUp:
         from ..models.feedback_aggregate import FeedbackAggregate
         from ..models.feedback_rating_db import FeedbackRatingDB
         from ..models.hallucination_segment import HallucinationSegment
-        from ..models.metric_critique_columnar import MetricCritiqueColumnar
         from ..models.metric_roll_up_metadata_type_0 import MetricRollUpMetadataType0
         from ..models.metric_roll_up_roll_up_metrics import MetricRollUpRollUpMetrics
         from ..models.segment import Segment
@@ -848,22 +838,6 @@ class MetricRollUp:
         if status_type != "roll_up" and not isinstance(status_type, Unset):
             raise ValueError(f"status_type must match const 'roll_up', got '{status_type}'")
 
-        def _parse_scorer_type(data: object) -> None | ScorerType | Unset:
-            if data is None:
-                return data
-            if isinstance(data, Unset):
-                return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                return ScorerType(data)
-
-            except:  # noqa: E722
-                pass
-            return cast(None | ScorerType | Unset, data)
-
-        scorer_type = _parse_scorer_type(d.pop("scorer_type", UNSET))
-
         def _parse_metric_key_alias(data: object) -> None | Unset | str:
             if data is None:
                 return data
@@ -918,6 +892,15 @@ class MetricRollUp:
 
         multijudge_average = _parse_multijudge_average(d.pop("multijudge_average", UNSET))
 
+        def _parse_boolean_from_prob(data: object) -> None | Unset | bool:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | Unset | bool, data)
+
+        boolean_from_prob = _parse_boolean_from_prob(d.pop("boolean_from_prob", UNSET))
+
         def _parse_input_tokens(data: object) -> None | Unset | int:
             if data is None:
                 return data
@@ -945,21 +928,14 @@ class MetricRollUp:
 
         total_tokens = _parse_total_tokens(d.pop("total_tokens", UNSET))
 
-        def _parse_critique(data: object) -> Union["MetricCritiqueColumnar", None, Unset]:
+        def _parse_batch_size(data: object) -> None | Unset | int:
             if data is None:
                 return data
             if isinstance(data, Unset):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                return MetricCritiqueColumnar.from_dict(data)
+            return cast(None | Unset | int, data)
 
-            except:  # noqa: E722
-                pass
-            return cast(Union["MetricCritiqueColumnar", None, Unset], data)
-
-        critique = _parse_critique(d.pop("critique", UNSET))
+        batch_size = _parse_batch_size(d.pop("batch_size", UNSET))
 
         def _parse_metadata(data: object) -> Union["MetricRollUpMetadataType0", None, Unset]:
             if data is None:
@@ -987,17 +963,17 @@ class MetricRollUp:
         metric_roll_up = cls(
             value=value,
             status_type=status_type,
-            scorer_type=scorer_type,
             metric_key_alias=metric_key_alias,
             explanation=explanation,
             cost=cost,
             model_alias=model_alias,
             num_judges=num_judges,
             multijudge_average=multijudge_average,
+            boolean_from_prob=boolean_from_prob,
             input_tokens=input_tokens,
             output_tokens=output_tokens,
             total_tokens=total_tokens,
-            critique=critique,
+            batch_size=batch_size,
             metadata=metadata,
             roll_up_metrics=roll_up_metrics,
         )

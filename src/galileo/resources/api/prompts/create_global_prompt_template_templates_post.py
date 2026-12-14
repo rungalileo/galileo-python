@@ -94,7 +94,7 @@ def sync_detailed(
 ) -> Response[BasePromptTemplateResponse | HTTPValidationError]:
     """Create Global Prompt Template.
 
-     Create a global prompt template.
+     Create a prompt template, optionally linked to a project.
 
     Parameters
     ----------
@@ -136,7 +136,7 @@ def sync(
 ) -> BasePromptTemplateResponse | HTTPValidationError | None:
     """Create Global Prompt Template.
 
-     Create a global prompt template.
+     Create a prompt template, optionally linked to a project.
 
     Parameters
     ----------
@@ -174,7 +174,7 @@ async def asyncio_detailed(
 ) -> Response[BasePromptTemplateResponse | HTTPValidationError]:
     """Create Global Prompt Template.
 
-     Create a global prompt template.
+     Create a prompt template, optionally linked to a project.
 
     Parameters
     ----------
@@ -216,7 +216,7 @@ async def asyncio(
 ) -> BasePromptTemplateResponse | HTTPValidationError | None:
     """Create Global Prompt Template.
 
-     Create a global prompt template.
+     Create a prompt template, optionally linked to a project.
 
     Parameters
     ----------

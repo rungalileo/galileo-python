@@ -23,12 +23,27 @@ from ...models.stub_trace_record import StubTraceRecord
 from ...types import UNSET, Response, Unset
 
 
-def _get_kwargs(project_id: str, trace_id: str, *, include_presigned_urls: Unset | bool = False) -> dict[str, Any]:
+def _get_kwargs(
+    project_id: str,
+    trace_id: str,
+    *,
+    include_presigned_urls: Unset | bool = False,
+    access_view_id: None | Unset | str = UNSET,
+    run_id: None | Unset | str = UNSET,
+) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
     params: dict[str, Any] = {}
 
     params["include_presigned_urls"] = include_presigned_urls
+
+    json_access_view_id: None | Unset | str
+    json_access_view_id = UNSET if isinstance(access_view_id, Unset) else access_view_id
+    params["access_view_id"] = json_access_view_id
+
+    json_run_id: None | Unset | str
+    json_run_id = UNSET if isinstance(run_id, Unset) else run_id
+    params["run_id"] = json_run_id
 
     params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
@@ -160,7 +175,13 @@ def _build_response(
 
 
 def sync_detailed(
-    project_id: str, trace_id: str, *, client: ApiClient, include_presigned_urls: Unset | bool = False
+    project_id: str,
+    trace_id: str,
+    *,
+    client: ApiClient,
+    include_presigned_urls: Unset | bool = False,
+    access_view_id: None | Unset | str = UNSET,
+    run_id: None | Unset | str = UNSET,
 ) -> Response[HTTPValidationError | Union["ExtendedTraceRecordWithChildren", "StubTraceRecord"]]:
     """Get Trace.
 
@@ -168,6 +189,8 @@ def sync_detailed(
         project_id (str):
         trace_id (str):
         include_presigned_urls (Union[Unset, bool]):  Default: False.
+        access_view_id (Union[None, Unset, str]):
+        run_id (Union[None, Unset, str]):
 
     Raises
     ------
@@ -178,7 +201,13 @@ def sync_detailed(
     -------
         Response[Union[HTTPValidationError, Union['ExtendedTraceRecordWithChildren', 'StubTraceRecord']]]
     """
-    kwargs = _get_kwargs(project_id=project_id, trace_id=trace_id, include_presigned_urls=include_presigned_urls)
+    kwargs = _get_kwargs(
+        project_id=project_id,
+        trace_id=trace_id,
+        include_presigned_urls=include_presigned_urls,
+        access_view_id=access_view_id,
+        run_id=run_id,
+    )
 
     response = client.request(**kwargs)
 
@@ -186,7 +215,13 @@ def sync_detailed(
 
 
 def sync(
-    project_id: str, trace_id: str, *, client: ApiClient, include_presigned_urls: Unset | bool = False
+    project_id: str,
+    trace_id: str,
+    *,
+    client: ApiClient,
+    include_presigned_urls: Unset | bool = False,
+    access_view_id: None | Unset | str = UNSET,
+    run_id: None | Unset | str = UNSET,
 ) -> HTTPValidationError | Union["ExtendedTraceRecordWithChildren", "StubTraceRecord"] | None:
     """Get Trace.
 
@@ -194,6 +229,8 @@ def sync(
         project_id (str):
         trace_id (str):
         include_presigned_urls (Union[Unset, bool]):  Default: False.
+        access_view_id (Union[None, Unset, str]):
+        run_id (Union[None, Unset, str]):
 
     Raises
     ------
@@ -205,12 +242,23 @@ def sync(
         Union[HTTPValidationError, Union['ExtendedTraceRecordWithChildren', 'StubTraceRecord']]
     """
     return sync_detailed(
-        project_id=project_id, trace_id=trace_id, client=client, include_presigned_urls=include_presigned_urls
+        project_id=project_id,
+        trace_id=trace_id,
+        client=client,
+        include_presigned_urls=include_presigned_urls,
+        access_view_id=access_view_id,
+        run_id=run_id,
     ).parsed
 
 
 async def asyncio_detailed(
-    project_id: str, trace_id: str, *, client: ApiClient, include_presigned_urls: Unset | bool = False
+    project_id: str,
+    trace_id: str,
+    *,
+    client: ApiClient,
+    include_presigned_urls: Unset | bool = False,
+    access_view_id: None | Unset | str = UNSET,
+    run_id: None | Unset | str = UNSET,
 ) -> Response[HTTPValidationError | Union["ExtendedTraceRecordWithChildren", "StubTraceRecord"]]:
     """Get Trace.
 
@@ -218,6 +266,8 @@ async def asyncio_detailed(
         project_id (str):
         trace_id (str):
         include_presigned_urls (Union[Unset, bool]):  Default: False.
+        access_view_id (Union[None, Unset, str]):
+        run_id (Union[None, Unset, str]):
 
     Raises
     ------
@@ -228,7 +278,13 @@ async def asyncio_detailed(
     -------
         Response[Union[HTTPValidationError, Union['ExtendedTraceRecordWithChildren', 'StubTraceRecord']]]
     """
-    kwargs = _get_kwargs(project_id=project_id, trace_id=trace_id, include_presigned_urls=include_presigned_urls)
+    kwargs = _get_kwargs(
+        project_id=project_id,
+        trace_id=trace_id,
+        include_presigned_urls=include_presigned_urls,
+        access_view_id=access_view_id,
+        run_id=run_id,
+    )
 
     response = await client.arequest(**kwargs)
 
@@ -236,7 +292,13 @@ async def asyncio_detailed(
 
 
 async def asyncio(
-    project_id: str, trace_id: str, *, client: ApiClient, include_presigned_urls: Unset | bool = False
+    project_id: str,
+    trace_id: str,
+    *,
+    client: ApiClient,
+    include_presigned_urls: Unset | bool = False,
+    access_view_id: None | Unset | str = UNSET,
+    run_id: None | Unset | str = UNSET,
 ) -> HTTPValidationError | Union["ExtendedTraceRecordWithChildren", "StubTraceRecord"] | None:
     """Get Trace.
 
@@ -244,6 +306,8 @@ async def asyncio(
         project_id (str):
         trace_id (str):
         include_presigned_urls (Union[Unset, bool]):  Default: False.
+        access_view_id (Union[None, Unset, str]):
+        run_id (Union[None, Unset, str]):
 
     Raises
     ------
@@ -256,6 +320,11 @@ async def asyncio(
     """
     return (
         await asyncio_detailed(
-            project_id=project_id, trace_id=trace_id, client=client, include_presigned_urls=include_presigned_urls
+            project_id=project_id,
+            trace_id=trace_id,
+            client=client,
+            include_presigned_urls=include_presigned_urls,
+            access_view_id=access_view_id,
+            run_id=run_id,
         )
     ).parsed

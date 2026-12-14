@@ -1,5 +1,5 @@
 from http import HTTPStatus
-from typing import Any, Union
+from typing import Any
 
 import httpx
 
@@ -18,14 +18,6 @@ from galileo_core.helpers.api_client import ApiClient
 
 from ... import errors
 from ...models.http_validation_error import HTTPValidationError
-from ...models.partial_extended_agent_span_record import PartialExtendedAgentSpanRecord
-from ...models.partial_extended_control_span_record import PartialExtendedControlSpanRecord
-from ...models.partial_extended_llm_span_record import PartialExtendedLlmSpanRecord
-from ...models.partial_extended_retriever_span_record import PartialExtendedRetrieverSpanRecord
-from ...models.partial_extended_session_record import PartialExtendedSessionRecord
-from ...models.partial_extended_tool_span_record import PartialExtendedToolSpanRecord
-from ...models.partial_extended_trace_record import PartialExtendedTraceRecord
-from ...models.partial_extended_workflow_span_record import PartialExtendedWorkflowSpanRecord
 from ...types import Response
 
 
@@ -44,153 +36,7 @@ def _get_kwargs(queue_id: str, record_id: str) -> dict[str, Any]:
     return _kwargs
 
 
-def _parse_response(
-    *, client: ApiClient, response: httpx.Response
-) -> (
-    HTTPValidationError
-    | Union[
-        "PartialExtendedAgentSpanRecord",
-        "PartialExtendedControlSpanRecord",
-        "PartialExtendedLlmSpanRecord",
-        "PartialExtendedRetrieverSpanRecord",
-        "PartialExtendedSessionRecord",
-        "PartialExtendedToolSpanRecord",
-        "PartialExtendedTraceRecord",
-        "PartialExtendedWorkflowSpanRecord",
-    ]
-):
-    if response.status_code == 200:
-
-        def _parse_response_200(
-            data: object,
-        ) -> Union[
-            "PartialExtendedAgentSpanRecord",
-            "PartialExtendedControlSpanRecord",
-            "PartialExtendedLlmSpanRecord",
-            "PartialExtendedRetrieverSpanRecord",
-            "PartialExtendedSessionRecord",
-            "PartialExtendedToolSpanRecord",
-            "PartialExtendedTraceRecord",
-            "PartialExtendedWorkflowSpanRecord",
-        ]:
-            # Discriminator-aware parsing for Extended*Record types
-            if isinstance(data, dict) and "type" in data:
-                type_value = data.get("type")
-
-                # Hardcoded discriminator mapping for Extended*Record types
-                if type_value == "trace":
-                    try:
-                        from ..models.extended_trace_record import ExtendedTraceRecord
-
-                        return ExtendedTraceRecord.from_dict(data)
-                    except:  # noqa: E722
-                        pass
-                elif type_value == "agent":
-                    try:
-                        from ..models.extended_agent_span_record import ExtendedAgentSpanRecord
-
-                        return ExtendedAgentSpanRecord.from_dict(data)
-                    except:  # noqa: E722
-                        pass
-                elif type_value == "workflow":
-                    try:
-                        from ..models.extended_workflow_span_record import ExtendedWorkflowSpanRecord
-
-                        return ExtendedWorkflowSpanRecord.from_dict(data)
-                    except:  # noqa: E722
-                        pass
-                elif type_value == "llm":
-                    try:
-                        from ..models.extended_llm_span_record import ExtendedLlmSpanRecord
-
-                        return ExtendedLlmSpanRecord.from_dict(data)
-                    except:  # noqa: E722
-                        pass
-                elif type_value == "tool":
-                    try:
-                        from ..models.extended_tool_span_record import ExtendedToolSpanRecord
-
-                        return ExtendedToolSpanRecord.from_dict(data)
-                    except:  # noqa: E722
-                        pass
-                elif type_value == "retriever":
-                    try:
-                        from ..models.extended_retriever_span_record import ExtendedRetrieverSpanRecord
-
-                        return ExtendedRetrieverSpanRecord.from_dict(data)
-                    except:  # noqa: E722
-                        pass
-                elif type_value == "session":
-                    try:
-                        from ..models.extended_session_record import ExtendedSessionRecord
-
-                        return ExtendedSessionRecord.from_dict(data)
-                    except:  # noqa: E722
-                        pass
-
-            # Fallback to standard union parsing
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                return PartialExtendedTraceRecord.from_dict(data)
-
-            except:  # noqa: E722
-                pass
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                return PartialExtendedAgentSpanRecord.from_dict(data)
-
-            except:  # noqa: E722
-                pass
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                return PartialExtendedWorkflowSpanRecord.from_dict(data)
-
-            except:  # noqa: E722
-                pass
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                return PartialExtendedLlmSpanRecord.from_dict(data)
-
-            except:  # noqa: E722
-                pass
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                return PartialExtendedToolSpanRecord.from_dict(data)
-
-            except:  # noqa: E722
-                pass
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                return PartialExtendedRetrieverSpanRecord.from_dict(data)
-
-            except:  # noqa: E722
-                pass
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                return PartialExtendedControlSpanRecord.from_dict(data)
-
-            except:  # noqa: E722
-                pass
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                return PartialExtendedSessionRecord.from_dict(data)
-
-            except:  # noqa: E722
-                pass
-            # If we reach here, none of the parsers succeeded
-            discriminator_info = f" (type={data.get('type')})" if isinstance(data, dict) and "type" in data else ""
-            raise ValueError(f"Could not parse union type for response_200{discriminator_info}")
-
-        return _parse_response_200(response.json())
-
+def _parse_response(*, client: ApiClient, response: httpx.Response) -> HTTPValidationError:
     if response.status_code == 422:
         return HTTPValidationError.from_dict(response.json())
 
@@ -212,21 +58,7 @@ def _parse_response(
     raise errors.UnexpectedStatus(response.status_code, response.content)
 
 
-def _build_response(
-    *, client: ApiClient, response: httpx.Response
-) -> Response[
-    HTTPValidationError
-    | Union[
-        "PartialExtendedAgentSpanRecord",
-        "PartialExtendedControlSpanRecord",
-        "PartialExtendedLlmSpanRecord",
-        "PartialExtendedRetrieverSpanRecord",
-        "PartialExtendedSessionRecord",
-        "PartialExtendedToolSpanRecord",
-        "PartialExtendedTraceRecord",
-        "PartialExtendedWorkflowSpanRecord",
-    ]
-]:
+def _build_response(*, client: ApiClient, response: httpx.Response) -> Response[HTTPValidationError]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -235,21 +67,7 @@ def _build_response(
     )
 
 
-def sync_detailed(
-    queue_id: str, record_id: str, *, client: ApiClient
-) -> Response[
-    HTTPValidationError
-    | Union[
-        "PartialExtendedAgentSpanRecord",
-        "PartialExtendedControlSpanRecord",
-        "PartialExtendedLlmSpanRecord",
-        "PartialExtendedRetrieverSpanRecord",
-        "PartialExtendedSessionRecord",
-        "PartialExtendedToolSpanRecord",
-        "PartialExtendedTraceRecord",
-        "PartialExtendedWorkflowSpanRecord",
-    ]
-]:
+def sync_detailed(queue_id: str, record_id: str, *, client: ApiClient) -> Response[HTTPValidationError]:
     """Get Annotation Queue Record.
 
      Get a single record in an annotation queue.
@@ -268,7 +86,7 @@ def sync_detailed(
 
     Returns
     -------
-        Response[Union[HTTPValidationError, Union['PartialExtendedAgentSpanRecord', 'PartialExtendedControlSpanRecord', 'PartialExtendedLlmSpanRecord', 'PartialExtendedRetrieverSpanRecord', 'PartialExtendedSessionRecord', 'PartialExtendedToolSpanRecord', 'PartialExtendedTraceRecord', 'PartialExtendedWorkflowSpanRecord']]]
+        Response[HTTPValidationError]
     """
     kwargs = _get_kwargs(queue_id=queue_id, record_id=record_id)
 
@@ -277,22 +95,7 @@ def sync_detailed(
     return _build_response(client=client, response=response)
 
 
-def sync(
-    queue_id: str, record_id: str, *, client: ApiClient
-) -> (
-    HTTPValidationError
-    | Union[
-        "PartialExtendedAgentSpanRecord",
-        "PartialExtendedControlSpanRecord",
-        "PartialExtendedLlmSpanRecord",
-        "PartialExtendedRetrieverSpanRecord",
-        "PartialExtendedSessionRecord",
-        "PartialExtendedToolSpanRecord",
-        "PartialExtendedTraceRecord",
-        "PartialExtendedWorkflowSpanRecord",
-    ]
-    | None
-):
+def sync(queue_id: str, record_id: str, *, client: ApiClient) -> HTTPValidationError | None:
     """Get Annotation Queue Record.
 
      Get a single record in an annotation queue.
@@ -311,26 +114,12 @@ def sync(
 
     Returns
     -------
-        Union[HTTPValidationError, Union['PartialExtendedAgentSpanRecord', 'PartialExtendedControlSpanRecord', 'PartialExtendedLlmSpanRecord', 'PartialExtendedRetrieverSpanRecord', 'PartialExtendedSessionRecord', 'PartialExtendedToolSpanRecord', 'PartialExtendedTraceRecord', 'PartialExtendedWorkflowSpanRecord']]
+        HTTPValidationError
     """
     return sync_detailed(queue_id=queue_id, record_id=record_id, client=client).parsed
 
 
-async def asyncio_detailed(
-    queue_id: str, record_id: str, *, client: ApiClient
-) -> Response[
-    HTTPValidationError
-    | Union[
-        "PartialExtendedAgentSpanRecord",
-        "PartialExtendedControlSpanRecord",
-        "PartialExtendedLlmSpanRecord",
-        "PartialExtendedRetrieverSpanRecord",
-        "PartialExtendedSessionRecord",
-        "PartialExtendedToolSpanRecord",
-        "PartialExtendedTraceRecord",
-        "PartialExtendedWorkflowSpanRecord",
-    ]
-]:
+async def asyncio_detailed(queue_id: str, record_id: str, *, client: ApiClient) -> Response[HTTPValidationError]:
     """Get Annotation Queue Record.
 
      Get a single record in an annotation queue.
@@ -349,7 +138,7 @@ async def asyncio_detailed(
 
     Returns
     -------
-        Response[Union[HTTPValidationError, Union['PartialExtendedAgentSpanRecord', 'PartialExtendedControlSpanRecord', 'PartialExtendedLlmSpanRecord', 'PartialExtendedRetrieverSpanRecord', 'PartialExtendedSessionRecord', 'PartialExtendedToolSpanRecord', 'PartialExtendedTraceRecord', 'PartialExtendedWorkflowSpanRecord']]]
+        Response[HTTPValidationError]
     """
     kwargs = _get_kwargs(queue_id=queue_id, record_id=record_id)
 
@@ -358,22 +147,7 @@ async def asyncio_detailed(
     return _build_response(client=client, response=response)
 
 
-async def asyncio(
-    queue_id: str, record_id: str, *, client: ApiClient
-) -> (
-    HTTPValidationError
-    | Union[
-        "PartialExtendedAgentSpanRecord",
-        "PartialExtendedControlSpanRecord",
-        "PartialExtendedLlmSpanRecord",
-        "PartialExtendedRetrieverSpanRecord",
-        "PartialExtendedSessionRecord",
-        "PartialExtendedToolSpanRecord",
-        "PartialExtendedTraceRecord",
-        "PartialExtendedWorkflowSpanRecord",
-    ]
-    | None
-):
+async def asyncio(queue_id: str, record_id: str, *, client: ApiClient) -> HTTPValidationError | None:
     """Get Annotation Queue Record.
 
      Get a single record in an annotation queue.
@@ -392,6 +166,6 @@ async def asyncio(
 
     Returns
     -------
-        Union[HTTPValidationError, Union['PartialExtendedAgentSpanRecord', 'PartialExtendedControlSpanRecord', 'PartialExtendedLlmSpanRecord', 'PartialExtendedRetrieverSpanRecord', 'PartialExtendedSessionRecord', 'PartialExtendedToolSpanRecord', 'PartialExtendedTraceRecord', 'PartialExtendedWorkflowSpanRecord']]
+        HTTPValidationError
     """
     return (await asyncio_detailed(queue_id=queue_id, record_id=record_id, client=client)).parsed

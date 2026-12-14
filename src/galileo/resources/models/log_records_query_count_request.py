@@ -35,6 +35,7 @@ class LogRecordsQueryCountRequest:
         log_stream_id (Union[None, Unset, str]): Log stream id associated with the traces.
         experiment_id (Union[None, Unset, str]): Experiment id associated with the traces.
         metrics_testing_id (Union[None, Unset, str]): Metrics testing id associated with the traces.
+        access_view_id (Union[None, Unset, str]): Assigned log view for restricted access.
         filters (Union[Unset, list[Union['LogRecordsBooleanFilter', 'LogRecordsCollectionFilter',
             'LogRecordsDateFilter', 'LogRecordsFullyAnnotatedFilter', 'LogRecordsIDFilter', 'LogRecordsNumberFilter',
             'LogRecordsTextFilter']]]):
@@ -45,6 +46,7 @@ class LogRecordsQueryCountRequest:
     log_stream_id: None | Unset | str = UNSET
     experiment_id: None | Unset | str = UNSET
     metrics_testing_id: None | Unset | str = UNSET
+    access_view_id: None | Unset | str = UNSET
     filters: (
         Unset
         | list[
@@ -90,6 +92,9 @@ class LogRecordsQueryCountRequest:
         metrics_testing_id: None | Unset | str
         metrics_testing_id = UNSET if isinstance(self.metrics_testing_id, Unset) else self.metrics_testing_id
 
+        access_view_id: None | Unset | str
+        access_view_id = UNSET if isinstance(self.access_view_id, Unset) else self.access_view_id
+
         filters: Unset | list[dict[str, Any]] = UNSET
         if not isinstance(self.filters, Unset):
             filters = []
@@ -129,6 +134,8 @@ class LogRecordsQueryCountRequest:
             field_dict["experiment_id"] = experiment_id
         if metrics_testing_id is not UNSET:
             field_dict["metrics_testing_id"] = metrics_testing_id
+        if access_view_id is not UNSET:
+            field_dict["access_view_id"] = access_view_id
         if filters is not UNSET:
             field_dict["filters"] = filters
         if filter_tree is not UNSET:
@@ -178,6 +185,15 @@ class LogRecordsQueryCountRequest:
             return cast(None | Unset | str, data)
 
         metrics_testing_id = _parse_metrics_testing_id(d.pop("metrics_testing_id", UNSET))
+
+        def _parse_access_view_id(data: object) -> None | Unset | str:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | Unset | str, data)
+
+        access_view_id = _parse_access_view_id(d.pop("access_view_id", UNSET))
 
         filters = []
         _filters = d.pop("filters", UNSET)
@@ -304,6 +320,7 @@ class LogRecordsQueryCountRequest:
             log_stream_id=log_stream_id,
             experiment_id=experiment_id,
             metrics_testing_id=metrics_testing_id,
+            access_view_id=access_view_id,
             filters=filters,
             filter_tree=filter_tree,
         )

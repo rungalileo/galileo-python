@@ -6,13 +6,15 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 from dateutil.parser import isoparse
 
+from ..models.annotation_status import AnnotationStatus
 from ..models.content_modality import ContentModality
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
     from ..models.extended_agent_span_record_with_children import ExtendedAgentSpanRecordWithChildren
-    from ..models.extended_control_span_record import ExtendedControlSpanRecord
-    from ..models.extended_llm_span_record import ExtendedLlmSpanRecord
+    from ..models.extended_control_span_record_input import ExtendedControlSpanRecordInput
+    from ..models.extended_http_span_record_with_children import ExtendedHttpSpanRecordWithChildren
+    from ..models.extended_llm_span_record_input import ExtendedLlmSpanRecordInput
     from ..models.extended_retriever_span_record_with_children import ExtendedRetrieverSpanRecordWithChildren
     from ..models.extended_tool_span_record_with_children import ExtendedToolSpanRecordWithChildren
     from ..models.extended_trace_record_with_children_annotation_aggregates import (
@@ -52,9 +54,9 @@ class ExtendedTraceRecordWithChildren:
         trace_id (str): Galileo ID of the trace containing the span (or the same value as id for a trace)
         project_id (str): Galileo ID of the project associated with this trace or span
         run_id (str): Galileo ID of the run (log stream or experiment) associated with this trace or span
-        spans (Union[Unset, list[Union['ExtendedAgentSpanRecordWithChildren', 'ExtendedControlSpanRecord',
-            'ExtendedLlmSpanRecord', 'ExtendedRetrieverSpanRecordWithChildren', 'ExtendedToolSpanRecordWithChildren',
-            'ExtendedWorkflowSpanRecordWithChildren']]]):
+        spans (Union[Unset, list[Union['ExtendedAgentSpanRecordWithChildren', 'ExtendedControlSpanRecordInput',
+            'ExtendedHttpSpanRecordWithChildren', 'ExtendedLlmSpanRecordInput', 'ExtendedRetrieverSpanRecordWithChildren',
+            'ExtendedToolSpanRecordWithChildren', 'ExtendedWorkflowSpanRecordWithChildren']]]):
         type_ (Union[Literal['trace'], Unset]): Type of the trace, span or session. Default: 'trace'.
         input_ (Union[Unset, list[Union['FileContentPart', 'TextContentPart']], str]): Input to the trace or span.
             Default: ''.
@@ -95,14 +97,19 @@ class ExtendedTraceRecordWithChildren:
             the queue
         annotation_queue_ids (Union[Unset, list[str]]): IDs of annotation queues this record is in
         fully_annotated (Union[None, Unset, bool]): Whether every field is annotated by every annotator in the queue
+        annotation_status (Union[AnnotationStatus, None, Unset]): Annotation review status of the record
+        annotated_members (Union[None, Unset, list[str]]): Emails of tracked queue members who rated the record
         progress_message (Union[Unset, str]): Runner progress text written directly to CH span Default: ''.
         error_message (Union[Unset, str]): Runner error text written directly to CH span Default: ''.
         metric_info (Union['ExtendedTraceRecordWithChildrenMetricInfoType0', None, Unset]): Detailed information about
             the metrics associated with this trace or span
         files (Union['ExtendedTraceRecordWithChildrenFilesType0', None, Unset]): File metadata keyed by file ID for
             files associated with this record
+        dataset_generated_output (Union[None, Unset, str]): Generated output from the dataset associated with this trace
         is_complete (Union[Unset, bool]): Whether the trace is complete or not Default: True.
         num_spans (Union[None, Unset, int]):
+        is_synthetic (Union[Unset, bool]): Whether ingest created this trace row because the trace's root span was
+            missing Default: False.
     """
 
     id: str
@@ -115,8 +122,9 @@ class ExtendedTraceRecordWithChildren:
         | list[
             Union[
                 "ExtendedAgentSpanRecordWithChildren",
-                "ExtendedControlSpanRecord",
-                "ExtendedLlmSpanRecord",
+                "ExtendedControlSpanRecordInput",
+                "ExtendedHttpSpanRecordWithChildren",
+                "ExtendedLlmSpanRecordInput",
                 "ExtendedRetrieverSpanRecordWithChildren",
                 "ExtendedToolSpanRecordWithChildren",
                 "ExtendedWorkflowSpanRecordWithChildren",
@@ -151,17 +159,22 @@ class ExtendedTraceRecordWithChildren:
     overall_annotation_agreement: None | Unset | float = UNSET
     annotation_queue_ids: Unset | list[str] = UNSET
     fully_annotated: None | Unset | bool = UNSET
+    annotation_status: AnnotationStatus | None | Unset = UNSET
+    annotated_members: None | Unset | list[str] = UNSET
     progress_message: Unset | str = ""
     error_message: Unset | str = ""
     metric_info: Union["ExtendedTraceRecordWithChildrenMetricInfoType0", None, Unset] = UNSET
     files: Union["ExtendedTraceRecordWithChildrenFilesType0", None, Unset] = UNSET
+    dataset_generated_output: None | Unset | str = UNSET
     is_complete: Unset | bool = True
     num_spans: None | Unset | int = UNSET
+    is_synthetic: Unset | bool = False
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.extended_agent_span_record_with_children import ExtendedAgentSpanRecordWithChildren
-        from ..models.extended_llm_span_record import ExtendedLlmSpanRecord
+        from ..models.extended_control_span_record_input import ExtendedControlSpanRecordInput
+        from ..models.extended_llm_span_record_input import ExtendedLlmSpanRecordInput
         from ..models.extended_retriever_span_record_with_children import ExtendedRetrieverSpanRecordWithChildren
         from ..models.extended_tool_span_record_with_children import ExtendedToolSpanRecordWithChildren
         from ..models.extended_trace_record_with_children_files_type_0 import ExtendedTraceRecordWithChildrenFilesType0
@@ -190,9 +203,9 @@ class ExtendedTraceRecordWithChildren:
                     spans_item_data,
                     ExtendedAgentSpanRecordWithChildren
                     | ExtendedWorkflowSpanRecordWithChildren
-                    | ExtendedLlmSpanRecord
+                    | ExtendedLlmSpanRecordInput
                     | ExtendedToolSpanRecordWithChildren
-                    | ExtendedRetrieverSpanRecordWithChildren,
+                    | (ExtendedRetrieverSpanRecordWithChildren | ExtendedControlSpanRecordInput),
                 ):
                     spans_item = spans_item_data.to_dict()
                 else:
@@ -361,6 +374,23 @@ class ExtendedTraceRecordWithChildren:
         fully_annotated: None | Unset | bool
         fully_annotated = UNSET if isinstance(self.fully_annotated, Unset) else self.fully_annotated
 
+        annotation_status: None | Unset | str
+        if isinstance(self.annotation_status, Unset):
+            annotation_status = UNSET
+        elif isinstance(self.annotation_status, AnnotationStatus):
+            annotation_status = self.annotation_status.value
+        else:
+            annotation_status = self.annotation_status
+
+        annotated_members: None | Unset | list[str]
+        if isinstance(self.annotated_members, Unset):
+            annotated_members = UNSET
+        elif isinstance(self.annotated_members, list):
+            annotated_members = self.annotated_members
+
+        else:
+            annotated_members = self.annotated_members
+
         progress_message = self.progress_message
 
         error_message = self.error_message
@@ -381,10 +411,18 @@ class ExtendedTraceRecordWithChildren:
         else:
             files = self.files
 
+        dataset_generated_output: None | Unset | str
+        if isinstance(self.dataset_generated_output, Unset):
+            dataset_generated_output = UNSET
+        else:
+            dataset_generated_output = self.dataset_generated_output
+
         is_complete = self.is_complete
 
         num_spans: None | Unset | int
         num_spans = UNSET if isinstance(self.num_spans, Unset) else self.num_spans
+
+        is_synthetic = self.is_synthetic
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
@@ -449,6 +487,10 @@ class ExtendedTraceRecordWithChildren:
             field_dict["annotation_queue_ids"] = annotation_queue_ids
         if fully_annotated is not UNSET:
             field_dict["fully_annotated"] = fully_annotated
+        if annotation_status is not UNSET:
+            field_dict["annotation_status"] = annotation_status
+        if annotated_members is not UNSET:
+            field_dict["annotated_members"] = annotated_members
         if progress_message is not UNSET:
             field_dict["progress_message"] = progress_message
         if error_message is not UNSET:
@@ -457,17 +499,23 @@ class ExtendedTraceRecordWithChildren:
             field_dict["metric_info"] = metric_info
         if files is not UNSET:
             field_dict["files"] = files
+        if dataset_generated_output is not UNSET:
+            field_dict["dataset_generated_output"] = dataset_generated_output
         if is_complete is not UNSET:
             field_dict["is_complete"] = is_complete
         if num_spans is not UNSET:
             field_dict["num_spans"] = num_spans
+        if is_synthetic is not UNSET:
+            field_dict["is_synthetic"] = is_synthetic
 
         return field_dict
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.extended_agent_span_record_with_children import ExtendedAgentSpanRecordWithChildren
-        from ..models.extended_control_span_record import ExtendedControlSpanRecord
+        from ..models.extended_control_span_record_input import ExtendedControlSpanRecordInput
+        from ..models.extended_http_span_record_with_children import ExtendedHttpSpanRecordWithChildren
+        from ..models.extended_llm_span_record_input import ExtendedLlmSpanRecordInput
         from ..models.extended_retriever_span_record_with_children import ExtendedRetrieverSpanRecordWithChildren
         from ..models.extended_tool_span_record_with_children import ExtendedToolSpanRecordWithChildren
         from ..models.extended_trace_record_with_children_annotation_aggregates import (
@@ -514,8 +562,9 @@ class ExtendedTraceRecordWithChildren:
                 data: object,
             ) -> Union[
                 "ExtendedAgentSpanRecordWithChildren",
-                "ExtendedControlSpanRecord",
-                "ExtendedLlmSpanRecord",
+                "ExtendedControlSpanRecordInput",
+                "ExtendedHttpSpanRecordWithChildren",
+                "ExtendedLlmSpanRecordInput",
                 "ExtendedRetrieverSpanRecordWithChildren",
                 "ExtendedToolSpanRecordWithChildren",
                 "ExtendedWorkflowSpanRecordWithChildren",
@@ -593,7 +642,7 @@ class ExtendedTraceRecordWithChildren:
                 try:
                     if not isinstance(data, dict):
                         raise TypeError()
-                    return ExtendedLlmSpanRecord.from_dict(data)
+                    return ExtendedLlmSpanRecordInput.from_dict(data)
 
                 except:  # noqa: E722
                     pass
@@ -614,7 +663,14 @@ class ExtendedTraceRecordWithChildren:
                 try:
                     if not isinstance(data, dict):
                         raise TypeError()
-                    return ExtendedControlSpanRecord.from_dict(data)
+                    return ExtendedControlSpanRecordInput.from_dict(data)
+
+                except:  # noqa: E722
+                    pass
+                try:
+                    if not isinstance(data, dict):
+                        raise TypeError()
+                    return ExtendedHttpSpanRecordWithChildren.from_dict(data)
 
                 except:  # noqa: E722
                     pass
@@ -936,6 +992,38 @@ class ExtendedTraceRecordWithChildren:
 
         fully_annotated = _parse_fully_annotated(d.pop("fully_annotated", UNSET))
 
+        def _parse_annotation_status(data: object) -> AnnotationStatus | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                return AnnotationStatus(data)
+
+            except:  # noqa: E722
+                pass
+            return cast(AnnotationStatus | None | Unset, data)
+
+        annotation_status = _parse_annotation_status(d.pop("annotation_status", UNSET))
+
+        def _parse_annotated_members(data: object) -> None | Unset | list[str]:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, list):
+                    raise TypeError()
+                return cast(list[str], data)
+
+            except:  # noqa: E722
+                pass
+            return cast(None | Unset | list[str], data)
+
+        annotated_members = _parse_annotated_members(d.pop("annotated_members", UNSET))
+
         progress_message = d.pop("progress_message", UNSET)
 
         error_message = d.pop("error_message", UNSET)
@@ -1084,6 +1172,15 @@ class ExtendedTraceRecordWithChildren:
 
         files = _parse_files(d.pop("files", UNSET))
 
+        def _parse_dataset_generated_output(data: object) -> None | Unset | str:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | Unset | str, data)
+
+        dataset_generated_output = _parse_dataset_generated_output(d.pop("dataset_generated_output", UNSET))
+
         is_complete = d.pop("is_complete", UNSET)
 
         def _parse_num_spans(data: object) -> None | Unset | int:
@@ -1094,6 +1191,8 @@ class ExtendedTraceRecordWithChildren:
             return cast(None | Unset | int, data)
 
         num_spans = _parse_num_spans(d.pop("num_spans", UNSET))
+
+        is_synthetic = d.pop("is_synthetic", UNSET)
 
         extended_trace_record_with_children = cls(
             id=id,
@@ -1130,12 +1229,16 @@ class ExtendedTraceRecordWithChildren:
             overall_annotation_agreement=overall_annotation_agreement,
             annotation_queue_ids=annotation_queue_ids,
             fully_annotated=fully_annotated,
+            annotation_status=annotation_status,
+            annotated_members=annotated_members,
             progress_message=progress_message,
             error_message=error_message,
             metric_info=metric_info,
             files=files,
+            dataset_generated_output=dataset_generated_output,
             is_complete=is_complete,
             num_spans=num_spans,
+            is_synthetic=is_synthetic,
         )
 
         extended_trace_record_with_children.additional_properties = d

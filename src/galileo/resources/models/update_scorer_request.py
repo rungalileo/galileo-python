@@ -16,7 +16,7 @@ if TYPE_CHECKING:
     from ..models.metric_color_picker_categorical import MetricColorPickerCategorical
     from ..models.metric_color_picker_multi_label import MetricColorPickerMultiLabel
     from ..models.metric_color_picker_numeric import MetricColorPickerNumeric
-    from ..models.scorer_defaults import ScorerDefaults
+    from ..models.scorer_defaults_request import ScorerDefaultsRequest
 
 
 T = TypeVar("T", bound="UpdateScorerRequest")
@@ -30,7 +30,7 @@ class UpdateScorerRequest:
         name (Union[None, Unset, str]):
         description (Union[None, Unset, str]):
         tags (Union[None, Unset, list[str]]):
-        defaults (Union['ScorerDefaults', None, Unset]):
+        defaults (Union['ScorerDefaultsRequest', None, Unset]):
         model_type (Union[ModelType, None, Unset]):
         ground_truth (Union[None, Unset, bool]):
         default_version_id (Union[None, Unset, str]):
@@ -47,7 +47,7 @@ class UpdateScorerRequest:
     name: None | Unset | str = UNSET
     description: None | Unset | str = UNSET
     tags: None | Unset | list[str] = UNSET
-    defaults: Union["ScorerDefaults", None, Unset] = UNSET
+    defaults: Union["ScorerDefaultsRequest", None, Unset] = UNSET
     model_type: ModelType | None | Unset = UNSET
     ground_truth: None | Unset | bool = UNSET
     default_version_id: None | Unset | str = UNSET
@@ -72,7 +72,7 @@ class UpdateScorerRequest:
         from ..models.metric_color_picker_categorical import MetricColorPickerCategorical
         from ..models.metric_color_picker_multi_label import MetricColorPickerMultiLabel
         from ..models.metric_color_picker_numeric import MetricColorPickerNumeric
-        from ..models.scorer_defaults import ScorerDefaults
+        from ..models.scorer_defaults_request import ScorerDefaultsRequest
 
         name: None | Unset | str
         name = UNSET if isinstance(self.name, Unset) else self.name
@@ -92,7 +92,7 @@ class UpdateScorerRequest:
         defaults: None | Unset | dict[str, Any]
         if isinstance(self.defaults, Unset):
             defaults = UNSET
-        elif isinstance(self.defaults, ScorerDefaults):
+        elif isinstance(self.defaults, ScorerDefaultsRequest):
             defaults = self.defaults.to_dict()
         else:
             defaults = self.defaults
@@ -213,7 +213,7 @@ class UpdateScorerRequest:
         from ..models.metric_color_picker_categorical import MetricColorPickerCategorical
         from ..models.metric_color_picker_multi_label import MetricColorPickerMultiLabel
         from ..models.metric_color_picker_numeric import MetricColorPickerNumeric
-        from ..models.scorer_defaults import ScorerDefaults
+        from ..models.scorer_defaults_request import ScorerDefaultsRequest
 
         d = dict(src_dict)
 
@@ -251,7 +251,7 @@ class UpdateScorerRequest:
 
         tags = _parse_tags(d.pop("tags", UNSET))
 
-        def _parse_defaults(data: object) -> Union["ScorerDefaults", None, Unset]:
+        def _parse_defaults(data: object) -> Union["ScorerDefaultsRequest", None, Unset]:
             if data is None:
                 return data
             if isinstance(data, Unset):
@@ -259,11 +259,11 @@ class UpdateScorerRequest:
             try:
                 if not isinstance(data, dict):
                     raise TypeError()
-                return ScorerDefaults.from_dict(data)
+                return ScorerDefaultsRequest.from_dict(data)
 
             except:  # noqa: E722
                 pass
-            return cast(Union["ScorerDefaults", None, Unset], data)
+            return cast(Union["ScorerDefaultsRequest", None, Unset], data)
 
         defaults = _parse_defaults(d.pop("defaults", UNSET))
 

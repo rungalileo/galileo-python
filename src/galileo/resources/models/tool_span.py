@@ -11,6 +11,7 @@ from ..types import UNSET, Unset
 if TYPE_CHECKING:
     from ..models.agent_span import AgentSpan
     from ..models.control_span import ControlSpan
+    from ..models.http_span import HttpSpan
     from ..models.llm_span import LlmSpan
     from ..models.metrics import Metrics
     from ..models.retriever_span import RetrieverSpan
@@ -49,7 +50,7 @@ class ToolSpan:
             trace)
         step_number (Union[None, Unset, int]): Topological step number of the span.
         parent_id (Union[None, Unset, str]): Galileo ID of the parent of this span
-        spans (Union[Unset, list[Union['AgentSpan', 'ControlSpan', 'LlmSpan', 'RetrieverSpan', 'ToolSpan',
+        spans (Union[Unset, list[Union['AgentSpan', 'ControlSpan', 'HttpSpan', 'LlmSpan', 'RetrieverSpan', 'ToolSpan',
             'WorkflowSpan']]]): Child spans.
         tool_call_id (Union[None, Unset, str]): ID of the tool call.
     """
@@ -74,14 +75,16 @@ class ToolSpan:
     trace_id: None | Unset | str = UNSET
     step_number: None | Unset | int = UNSET
     parent_id: None | Unset | str = UNSET
-    spans: Unset | list[Union["AgentSpan", "ControlSpan", "LlmSpan", "RetrieverSpan", "ToolSpan", "WorkflowSpan"]] = (
-        UNSET
-    )
+    spans: (
+        Unset
+        | list[Union["AgentSpan", "ControlSpan", "HttpSpan", "LlmSpan", "RetrieverSpan", "ToolSpan", "WorkflowSpan"]]
+    ) = UNSET
     tool_call_id: None | Unset | str = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.agent_span import AgentSpan
+        from ..models.control_span import ControlSpan
         from ..models.llm_span import LlmSpan
         from ..models.retriever_span import RetrieverSpan
         from ..models.workflow_span import WorkflowSpan
@@ -153,7 +156,9 @@ class ToolSpan:
             spans = []
             for spans_item_data in self.spans:
                 spans_item: dict[str, Any]
-                if isinstance(spans_item_data, AgentSpan | WorkflowSpan | LlmSpan | RetrieverSpan | ToolSpan):
+                if isinstance(
+                    spans_item_data, AgentSpan | WorkflowSpan | LlmSpan | RetrieverSpan | (ToolSpan | ControlSpan)
+                ):
                     spans_item = spans_item_data.to_dict()
                 else:
                     spans_item = spans_item_data.to_dict()
@@ -217,6 +222,7 @@ class ToolSpan:
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.agent_span import AgentSpan
         from ..models.control_span import ControlSpan
+        from ..models.http_span import HttpSpan
         from ..models.llm_span import LlmSpan
         from ..models.metrics import Metrics
         from ..models.retriever_span import RetrieverSpan
@@ -368,7 +374,7 @@ class ToolSpan:
 
             def _parse_spans_item(
                 data: object,
-            ) -> Union["AgentSpan", "ControlSpan", "LlmSpan", "RetrieverSpan", "ToolSpan", "WorkflowSpan"]:
+            ) -> Union["AgentSpan", "ControlSpan", "HttpSpan", "LlmSpan", "RetrieverSpan", "ToolSpan", "WorkflowSpan"]:
                 try:
                     if not isinstance(data, dict):
                         raise TypeError()
@@ -404,9 +410,16 @@ class ToolSpan:
 
                 except:  # noqa: E722
                     pass
+                try:
+                    if not isinstance(data, dict):
+                        raise TypeError()
+                    return ControlSpan.from_dict(data)
+
+                except:  # noqa: E722
+                    pass
                 if not isinstance(data, dict):
                     raise TypeError()
-                return ControlSpan.from_dict(data)
+                return HttpSpan.from_dict(data)
 
             spans_item = _parse_spans_item(spans_item_data)
 

@@ -1,12 +1,15 @@
+import datetime
 from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any, TypeVar, Union, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
+from dateutil.parser import isoparse
 
 from ..models.content_modality import ContentModality
 from ..models.llm_integration import LLMIntegration
 from ..models.model_cost_by import ModelCostBy
+from ..models.model_lifecycle_state import ModelLifecycleState
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
@@ -23,8 +26,14 @@ class Model:
     """
     Attributes
     ----------
-        name (str):
-        alias (str):
+        name (str): Provider model identifier used to match the model to its configured provider deployment or profile.
+        alias (str): Galileo model identifier used in settings and API requests to select this model.
+        lifecycle_state (Union[Unset, ModelLifecycleState]):
+        replacement_alias (Union[None, Unset, str]):
+        deprecation_date (Union[None, Unset, datetime.date]):
+        retirement_date (Union[None, Unset, datetime.date]):
+        display_name (Union[Unset, str]): Human-readable model name shown in the UI. Defaults to the alias for legacy
+            registrations. Default: ''.
         integration (Union[Unset, LLMIntegration]):
         user_role (Union[None, Unset, str]):
         assistant_role (Union[None, Unset, str]):
@@ -43,6 +52,7 @@ class Model:
         api_version (Union[None, Unset, str]):
         legacy_mistral_prompt_format (Union[Unset, bool]):  Default: False.
         requires_max_tokens (Union[Unset, bool]):  Default: False.
+        supports_structured_output (Union[Unset, bool]):  Default: False.
         max_top_p (Union[None, Unset, float]):
         params_map (Union[Unset, RunParamsMap]): Maps the internal settings parameters (left) to the serialized
             parameters (right) we want to send in the API
@@ -53,6 +63,11 @@ class Model:
 
     name: str
     alias: str
+    lifecycle_state: Unset | ModelLifecycleState = UNSET
+    replacement_alias: None | Unset | str = UNSET
+    deprecation_date: None | Unset | datetime.date = UNSET
+    retirement_date: None | Unset | datetime.date = UNSET
+    display_name: Unset | str = ""
     integration: Unset | LLMIntegration = UNSET
     user_role: None | Unset | str = UNSET
     assistant_role: None | Unset | str = UNSET
@@ -70,6 +85,7 @@ class Model:
     api_version: None | Unset | str = UNSET
     legacy_mistral_prompt_format: Unset | bool = False
     requires_max_tokens: Unset | bool = False
+    supports_structured_output: Unset | bool = False
     max_top_p: None | Unset | float = UNSET
     params_map: Union[Unset, "RunParamsMap"] = UNSET
     output_map: Union["OutputMap", None, Unset] = UNSET
@@ -83,6 +99,31 @@ class Model:
         name = self.name
 
         alias = self.alias
+
+        lifecycle_state: Unset | str = UNSET
+        if not isinstance(self.lifecycle_state, Unset):
+            lifecycle_state = self.lifecycle_state.value
+
+        replacement_alias: None | Unset | str
+        replacement_alias = UNSET if isinstance(self.replacement_alias, Unset) else self.replacement_alias
+
+        deprecation_date: None | Unset | str
+        if isinstance(self.deprecation_date, Unset):
+            deprecation_date = UNSET
+        elif isinstance(self.deprecation_date, datetime.date):
+            deprecation_date = self.deprecation_date.isoformat()
+        else:
+            deprecation_date = self.deprecation_date
+
+        retirement_date: None | Unset | str
+        if isinstance(self.retirement_date, Unset):
+            retirement_date = UNSET
+        elif isinstance(self.retirement_date, datetime.date):
+            retirement_date = self.retirement_date.isoformat()
+        else:
+            retirement_date = self.retirement_date
+
+        display_name = self.display_name
 
         integration: Unset | str = UNSET
         if not isinstance(self.integration, Unset):
@@ -135,6 +176,8 @@ class Model:
 
         requires_max_tokens = self.requires_max_tokens
 
+        supports_structured_output = self.supports_structured_output
+
         max_top_p: None | Unset | float
         max_top_p = UNSET if isinstance(self.max_top_p, Unset) else self.max_top_p
 
@@ -161,6 +204,16 @@ class Model:
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update({"name": name, "alias": alias})
+        if lifecycle_state is not UNSET:
+            field_dict["lifecycle_state"] = lifecycle_state
+        if replacement_alias is not UNSET:
+            field_dict["replacement_alias"] = replacement_alias
+        if deprecation_date is not UNSET:
+            field_dict["deprecation_date"] = deprecation_date
+        if retirement_date is not UNSET:
+            field_dict["retirement_date"] = retirement_date
+        if display_name is not UNSET:
+            field_dict["display_name"] = display_name
         if integration is not UNSET:
             field_dict["integration"] = integration
         if user_role is not UNSET:
@@ -195,6 +248,8 @@ class Model:
             field_dict["legacy_mistral_prompt_format"] = legacy_mistral_prompt_format
         if requires_max_tokens is not UNSET:
             field_dict["requires_max_tokens"] = requires_max_tokens
+        if supports_structured_output is not UNSET:
+            field_dict["supports_structured_output"] = supports_structured_output
         if max_top_p is not UNSET:
             field_dict["max_top_p"] = max_top_p
         if params_map is not UNSET:
@@ -216,6 +271,53 @@ class Model:
         name = d.pop("name")
 
         alias = d.pop("alias")
+
+        _lifecycle_state = d.pop("lifecycle_state", UNSET)
+        lifecycle_state: Unset | ModelLifecycleState
+        lifecycle_state = UNSET if isinstance(_lifecycle_state, Unset) else ModelLifecycleState(_lifecycle_state)
+
+        def _parse_replacement_alias(data: object) -> None | Unset | str:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | Unset | str, data)
+
+        replacement_alias = _parse_replacement_alias(d.pop("replacement_alias", UNSET))
+
+        def _parse_deprecation_date(data: object) -> None | Unset | datetime.date:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                return isoparse(data).date()
+
+            except:  # noqa: E722
+                pass
+            return cast(None | Unset | datetime.date, data)
+
+        deprecation_date = _parse_deprecation_date(d.pop("deprecation_date", UNSET))
+
+        def _parse_retirement_date(data: object) -> None | Unset | datetime.date:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                return isoparse(data).date()
+
+            except:  # noqa: E722
+                pass
+            return cast(None | Unset | datetime.date, data)
+
+        retirement_date = _parse_retirement_date(d.pop("retirement_date", UNSET))
+
+        display_name = d.pop("display_name", UNSET)
 
         _integration = d.pop("integration", UNSET)
         integration: Unset | LLMIntegration
@@ -302,6 +404,8 @@ class Model:
 
         requires_max_tokens = d.pop("requires_max_tokens", UNSET)
 
+        supports_structured_output = d.pop("supports_structured_output", UNSET)
+
         def _parse_max_top_p(data: object) -> None | Unset | float:
             if data is None:
                 return data
@@ -350,6 +454,11 @@ class Model:
         model = cls(
             name=name,
             alias=alias,
+            lifecycle_state=lifecycle_state,
+            replacement_alias=replacement_alias,
+            deprecation_date=deprecation_date,
+            retirement_date=retirement_date,
+            display_name=display_name,
             integration=integration,
             user_role=user_role,
             assistant_role=assistant_role,
@@ -367,6 +476,7 @@ class Model:
             api_version=api_version,
             legacy_mistral_prompt_format=legacy_mistral_prompt_format,
             requires_max_tokens=requires_max_tokens,
+            supports_structured_output=supports_structured_output,
             max_top_p=max_top_p,
             params_map=params_map,
             output_map=output_map,

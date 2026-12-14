@@ -84,6 +84,16 @@ def sync_detailed(
 ) -> Response[HTTPValidationError | list[str]]:
     """Get Databases For Cluster.
 
+     List the databases in a catalog of the caller's Databricks integration.
+
+    Args:
+        catalog: Catalog to list, defaulting to the integration's configured catalog.
+        databricks: Databricks service resolved from the URL, credentials already validated.
+
+    Returns
+    -------
+        The database names.
+
     Args:
         catalog (Union[None, Unset, str]):
 
@@ -106,6 +116,16 @@ def sync_detailed(
 def sync(*, client: ApiClient, catalog: None | Unset | str = UNSET) -> HTTPValidationError | list[str] | None:
     """Get Databases For Cluster.
 
+     List the databases in a catalog of the caller's Databricks integration.
+
+    Args:
+        catalog: Catalog to list, defaulting to the integration's configured catalog.
+        databricks: Databricks service resolved from the URL, credentials already validated.
+
+    Returns
+    -------
+        The database names.
+
     Args:
         catalog (Union[None, Unset, str]):
 
@@ -125,6 +145,16 @@ async def asyncio_detailed(
     *, client: ApiClient, catalog: None | Unset | str = UNSET
 ) -> Response[HTTPValidationError | list[str]]:
     """Get Databases For Cluster.
+
+     List the databases in a catalog of the caller's Databricks integration.
+
+    Args:
+        catalog: Catalog to list, defaulting to the integration's configured catalog.
+        databricks: Databricks service resolved from the URL, credentials already validated.
+
+    Returns
+    -------
+        The database names.
 
     Args:
         catalog (Union[None, Unset, str]):
@@ -147,6 +177,16 @@ async def asyncio_detailed(
 
 async def asyncio(*, client: ApiClient, catalog: None | Unset | str = UNSET) -> HTTPValidationError | list[str] | None:
     """Get Databases For Cluster.
+
+     List the databases in a catalog of the caller's Databricks integration.
+
+    Args:
+        catalog: Catalog to list, defaulting to the integration's configured catalog.
+        databricks: Databricks service resolved from the URL, credentials already validated.
+
+    Returns
+    -------
+        The database names.
 
     Args:
         catalog (Union[None, Unset, str]):

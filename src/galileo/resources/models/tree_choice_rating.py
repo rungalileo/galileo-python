@@ -15,23 +15,23 @@ class TreeChoiceRating:
     Attributes
     ----------
         value (str):
-        annotation_type (Union[Literal['tree_choice'], Unset]):  Default: 'tree_choice'.
+        feedback_type (Union[Literal['tree_choice'], Unset]):  Default: 'tree_choice'.
     """
 
     value: str
-    annotation_type: Literal["tree_choice"] | Unset = "tree_choice"
+    feedback_type: Literal["tree_choice"] | Unset = "tree_choice"
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         value = self.value
 
-        annotation_type = self.annotation_type
+        feedback_type = self.feedback_type
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update({"value": value})
-        if annotation_type is not UNSET:
-            field_dict["annotation_type"] = annotation_type
+        if feedback_type is not UNSET:
+            field_dict["feedback_type"] = feedback_type
 
         return field_dict
 
@@ -40,11 +40,11 @@ class TreeChoiceRating:
         d = dict(src_dict)
         value = d.pop("value")
 
-        annotation_type = cast(Literal["tree_choice"] | Unset, d.pop("annotation_type", UNSET))
-        if annotation_type != "tree_choice" and not isinstance(annotation_type, Unset):
-            raise ValueError(f"annotation_type must match const 'tree_choice', got '{annotation_type}'")
+        feedback_type = cast(Literal["tree_choice"] | Unset, d.pop("feedback_type", UNSET))
+        if feedback_type != "tree_choice" and not isinstance(feedback_type, Unset):
+            raise ValueError(f"feedback_type must match const 'tree_choice', got '{feedback_type}'")
 
-        tree_choice_rating = cls(value=value, annotation_type=annotation_type)
+        tree_choice_rating = cls(value=value, feedback_type=feedback_type)
 
         tree_choice_rating.additional_properties = d
         return tree_choice_rating

@@ -17,13 +17,13 @@ from galileo_core.constants.request_method import RequestMethod
 from galileo_core.helpers.api_client import ApiClient
 
 from ... import errors
-from ...models.collaborator_update import CollaboratorUpdate
 from ...models.http_validation_error import HTTPValidationError
-from ...models.user_collaborator import UserCollaborator
+from ...models.project_collaborator_update import ProjectCollaboratorUpdate
+from ...models.project_user_collaborator import ProjectUserCollaborator
 from ...types import Response
 
 
-def _get_kwargs(project_id: str, user_id: str, *, body: CollaboratorUpdate) -> dict[str, Any]:
+def _get_kwargs(project_id: str, user_id: str, *, body: ProjectCollaboratorUpdate) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
     _kwargs: dict[str, Any] = {
@@ -42,9 +42,9 @@ def _get_kwargs(project_id: str, user_id: str, *, body: CollaboratorUpdate) -> d
     return _kwargs
 
 
-def _parse_response(*, client: ApiClient, response: httpx.Response) -> HTTPValidationError | UserCollaborator:
+def _parse_response(*, client: ApiClient, response: httpx.Response) -> HTTPValidationError | ProjectUserCollaborator:
     if response.status_code == 200:
-        return UserCollaborator.from_dict(response.json())
+        return ProjectUserCollaborator.from_dict(response.json())
 
     if response.status_code == 422:
         return HTTPValidationError.from_dict(response.json())
@@ -67,7 +67,9 @@ def _parse_response(*, client: ApiClient, response: httpx.Response) -> HTTPValid
     raise errors.UnexpectedStatus(response.status_code, response.content)
 
 
-def _build_response(*, client: ApiClient, response: httpx.Response) -> Response[HTTPValidationError | UserCollaborator]:
+def _build_response(
+    *, client: ApiClient, response: httpx.Response
+) -> Response[HTTPValidationError | ProjectUserCollaborator]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -77,8 +79,8 @@ def _build_response(*, client: ApiClient, response: httpx.Response) -> Response[
 
 
 def sync_detailed(
-    project_id: str, user_id: str, *, client: ApiClient, body: CollaboratorUpdate
-) -> Response[HTTPValidationError | UserCollaborator]:
+    project_id: str, user_id: str, *, client: ApiClient, body: ProjectCollaboratorUpdate
+) -> Response[HTTPValidationError | ProjectUserCollaborator]:
     """Update User Project Collaborator.
 
      Update the sharing permissions of a user on a project.
@@ -86,7 +88,7 @@ def sync_detailed(
     Args:
         project_id (str):
         user_id (str):
-        body (CollaboratorUpdate):
+        body (ProjectCollaboratorUpdate):
 
     Raises
     ------
@@ -95,7 +97,7 @@ def sync_detailed(
 
     Returns
     -------
-        Response[Union[HTTPValidationError, UserCollaborator]]
+        Response[Union[HTTPValidationError, ProjectUserCollaborator]]
     """
     kwargs = _get_kwargs(project_id=project_id, user_id=user_id, body=body)
 
@@ -105,8 +107,8 @@ def sync_detailed(
 
 
 def sync(
-    project_id: str, user_id: str, *, client: ApiClient, body: CollaboratorUpdate
-) -> HTTPValidationError | UserCollaborator | None:
+    project_id: str, user_id: str, *, client: ApiClient, body: ProjectCollaboratorUpdate
+) -> HTTPValidationError | ProjectUserCollaborator | None:
     """Update User Project Collaborator.
 
      Update the sharing permissions of a user on a project.
@@ -114,7 +116,7 @@ def sync(
     Args:
         project_id (str):
         user_id (str):
-        body (CollaboratorUpdate):
+        body (ProjectCollaboratorUpdate):
 
     Raises
     ------
@@ -123,14 +125,14 @@ def sync(
 
     Returns
     -------
-        Union[HTTPValidationError, UserCollaborator]
+        Union[HTTPValidationError, ProjectUserCollaborator]
     """
     return sync_detailed(project_id=project_id, user_id=user_id, client=client, body=body).parsed
 
 
 async def asyncio_detailed(
-    project_id: str, user_id: str, *, client: ApiClient, body: CollaboratorUpdate
-) -> Response[HTTPValidationError | UserCollaborator]:
+    project_id: str, user_id: str, *, client: ApiClient, body: ProjectCollaboratorUpdate
+) -> Response[HTTPValidationError | ProjectUserCollaborator]:
     """Update User Project Collaborator.
 
      Update the sharing permissions of a user on a project.
@@ -138,7 +140,7 @@ async def asyncio_detailed(
     Args:
         project_id (str):
         user_id (str):
-        body (CollaboratorUpdate):
+        body (ProjectCollaboratorUpdate):
 
     Raises
     ------
@@ -147,7 +149,7 @@ async def asyncio_detailed(
 
     Returns
     -------
-        Response[Union[HTTPValidationError, UserCollaborator]]
+        Response[Union[HTTPValidationError, ProjectUserCollaborator]]
     """
     kwargs = _get_kwargs(project_id=project_id, user_id=user_id, body=body)
 
@@ -157,8 +159,8 @@ async def asyncio_detailed(
 
 
 async def asyncio(
-    project_id: str, user_id: str, *, client: ApiClient, body: CollaboratorUpdate
-) -> HTTPValidationError | UserCollaborator | None:
+    project_id: str, user_id: str, *, client: ApiClient, body: ProjectCollaboratorUpdate
+) -> HTTPValidationError | ProjectUserCollaborator | None:
     """Update User Project Collaborator.
 
      Update the sharing permissions of a user on a project.
@@ -166,7 +168,7 @@ async def asyncio(
     Args:
         project_id (str):
         user_id (str):
-        body (CollaboratorUpdate):
+        body (ProjectCollaboratorUpdate):
 
     Raises
     ------
@@ -175,6 +177,6 @@ async def asyncio(
 
     Returns
     -------
-        Union[HTTPValidationError, UserCollaborator]
+        Union[HTTPValidationError, ProjectUserCollaborator]
     """
     return (await asyncio_detailed(project_id=project_id, user_id=user_id, client=client, body=body)).parsed

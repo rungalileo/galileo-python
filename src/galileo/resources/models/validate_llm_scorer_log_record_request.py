@@ -11,7 +11,7 @@ if TYPE_CHECKING:
     from ..models.chain_poll_template import ChainPollTemplate
     from ..models.file_content_part import FileContentPart
     from ..models.filter_leaf_log_records_filter import FilterLeafLogRecordsFilter
-    from ..models.generated_scorer_configuration import GeneratedScorerConfiguration
+    from ..models.llm_scorer_log_record_configuration import LLMScorerLogRecordConfiguration
     from ..models.log_records_boolean_filter import LogRecordsBooleanFilter
     from ..models.log_records_collection_filter import LogRecordsCollectionFilter
     from ..models.log_records_date_filter import LogRecordsDateFilter
@@ -39,14 +39,16 @@ class ValidateLLMScorerLogRecordRequest:
             response (str):
             chain_poll_template (ChainPollTemplate): Template for a chainpoll metric prompt,
                 containing all the info necessary to send a chainpoll prompt.
-            scorer_configuration (GeneratedScorerConfiguration):
+            scorer_configuration (LLMScorerLogRecordConfiguration):
             user_prompt (str):
             starting_token (Union[Unset, int]):  Default: 0.
-            limit (Union[Unset, int]):  Default: 100.
+            limit (Union[Unset, int]): Records per page, at most 1000. Page through larger result sets with starting_token
+                or previous_last_row_id. Default: 100.
             previous_last_row_id (Union[None, Unset, str]):
             log_stream_id (Union[None, Unset, str]): Log stream id associated with the traces.
             experiment_id (Union[None, Unset, str]): Experiment id associated with the traces.
             metrics_testing_id (Union[None, Unset, str]): Metrics testing id associated with the traces.
+            access_view_id (Union[None, Unset, str]): Assigned log view for restricted access.
             filters (Union[Unset, list[Union['LogRecordsBooleanFilter', 'LogRecordsCollectionFilter',
                 'LogRecordsDateFilter', 'LogRecordsFullyAnnotatedFilter', 'LogRecordsIDFilter', 'LogRecordsNumberFilter',
                 'LogRecordsTextFilter']]]):
@@ -68,7 +70,7 @@ class ValidateLLMScorerLogRecordRequest:
     query: str
     response: str
     chain_poll_template: "ChainPollTemplate"
-    scorer_configuration: "GeneratedScorerConfiguration"
+    scorer_configuration: "LLMScorerLogRecordConfiguration"
     user_prompt: str
     starting_token: Unset | int = 0
     limit: Unset | int = 100
@@ -76,6 +78,7 @@ class ValidateLLMScorerLogRecordRequest:
     log_stream_id: None | Unset | str = UNSET
     experiment_id: None | Unset | str = UNSET
     metrics_testing_id: None | Unset | str = UNSET
+    access_view_id: None | Unset | str = UNSET
     filters: (
         Unset
         | list[
@@ -144,6 +147,9 @@ class ValidateLLMScorerLogRecordRequest:
 
         metrics_testing_id: None | Unset | str
         metrics_testing_id = UNSET if isinstance(self.metrics_testing_id, Unset) else self.metrics_testing_id
+
+        access_view_id: None | Unset | str
+        access_view_id = UNSET if isinstance(self.access_view_id, Unset) else self.access_view_id
 
         filters: Unset | list[dict[str, Any]] = UNSET
         if not isinstance(self.filters, Unset):
@@ -229,6 +235,8 @@ class ValidateLLMScorerLogRecordRequest:
             field_dict["experiment_id"] = experiment_id
         if metrics_testing_id is not UNSET:
             field_dict["metrics_testing_id"] = metrics_testing_id
+        if access_view_id is not UNSET:
+            field_dict["access_view_id"] = access_view_id
         if filters is not UNSET:
             field_dict["filters"] = filters
         if filter_tree is not UNSET:
@@ -252,7 +260,7 @@ class ValidateLLMScorerLogRecordRequest:
         from ..models.chain_poll_template import ChainPollTemplate
         from ..models.file_content_part import FileContentPart
         from ..models.filter_leaf_log_records_filter import FilterLeafLogRecordsFilter
-        from ..models.generated_scorer_configuration import GeneratedScorerConfiguration
+        from ..models.llm_scorer_log_record_configuration import LLMScorerLogRecordConfiguration
         from ..models.log_records_boolean_filter import LogRecordsBooleanFilter
         from ..models.log_records_collection_filter import LogRecordsCollectionFilter
         from ..models.log_records_date_filter import LogRecordsDateFilter
@@ -272,7 +280,7 @@ class ValidateLLMScorerLogRecordRequest:
 
         chain_poll_template = ChainPollTemplate.from_dict(d.pop("chain_poll_template"))
 
-        scorer_configuration = GeneratedScorerConfiguration.from_dict(d.pop("scorer_configuration"))
+        scorer_configuration = LLMScorerLogRecordConfiguration.from_dict(d.pop("scorer_configuration"))
 
         user_prompt = d.pop("user_prompt")
 
@@ -315,6 +323,15 @@ class ValidateLLMScorerLogRecordRequest:
             return cast(None | Unset | str, data)
 
         metrics_testing_id = _parse_metrics_testing_id(d.pop("metrics_testing_id", UNSET))
+
+        def _parse_access_view_id(data: object) -> None | Unset | str:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | Unset | str, data)
+
+        access_view_id = _parse_access_view_id(d.pop("access_view_id", UNSET))
 
         filters = []
         _filters = d.pop("filters", UNSET)
@@ -510,6 +527,7 @@ class ValidateLLMScorerLogRecordRequest:
             log_stream_id=log_stream_id,
             experiment_id=experiment_id,
             metrics_testing_id=metrics_testing_id,
+            access_view_id=access_view_id,
             filters=filters,
             filter_tree=filter_tree,
             sort=sort,

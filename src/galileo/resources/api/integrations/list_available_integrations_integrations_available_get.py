@@ -18,6 +18,7 @@ from galileo_core.helpers.api_client import ApiClient
 
 from ... import errors
 from ...models.available_integrations import AvailableIntegrations
+from ...models.http_validation_error import HTTPValidationError
 from ...types import Response
 
 
@@ -37,9 +38,12 @@ def _get_kwargs() -> dict[str, Any]:
     return _kwargs
 
 
-def _parse_response(*, client: ApiClient, response: httpx.Response) -> AvailableIntegrations:
+def _parse_response(*, client: ApiClient, response: httpx.Response) -> AvailableIntegrations | HTTPValidationError:
     if response.status_code == 200:
         return AvailableIntegrations.from_dict(response.json())
+
+    if response.status_code == 422:
+        return HTTPValidationError.from_dict(response.json())
 
     # Handle common HTTP errors with actionable messages
     if response.status_code == 400:
@@ -59,7 +63,9 @@ def _parse_response(*, client: ApiClient, response: httpx.Response) -> Available
     raise errors.UnexpectedStatus(response.status_code, response.content)
 
 
-def _build_response(*, client: ApiClient, response: httpx.Response) -> Response[AvailableIntegrations]:
+def _build_response(
+    *, client: ApiClient, response: httpx.Response
+) -> Response[AvailableIntegrations | HTTPValidationError]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -68,10 +74,14 @@ def _build_response(*, client: ApiClient, response: httpx.Response) -> Response[
     )
 
 
-def sync_detailed(*, client: ApiClient) -> Response[AvailableIntegrations]:
+def sync_detailed(*, client: ApiClient) -> Response[AvailableIntegrations | HTTPValidationError]:
     """List Available Integrations.
 
-     List all of the available integrations to be created in Galileo.
+     List the integration providers that can be created in Galileo.
+
+    Returns
+    -------
+        Every supported LLM provider name, plus the decision-only providers the client can decode.
 
     Raises
     ------
@@ -80,7 +90,7 @@ def sync_detailed(*, client: ApiClient) -> Response[AvailableIntegrations]:
 
     Returns
     -------
-        Response[AvailableIntegrations]
+        Response[Union[AvailableIntegrations, HTTPValidationError]]
     """
     kwargs = _get_kwargs()
 
@@ -89,10 +99,14 @@ def sync_detailed(*, client: ApiClient) -> Response[AvailableIntegrations]:
     return _build_response(client=client, response=response)
 
 
-def sync(*, client: ApiClient) -> AvailableIntegrations | None:
+def sync(*, client: ApiClient) -> AvailableIntegrations | HTTPValidationError | None:
     """List Available Integrations.
 
-     List all of the available integrations to be created in Galileo.
+     List the integration providers that can be created in Galileo.
+
+    Returns
+    -------
+        Every supported LLM provider name, plus the decision-only providers the client can decode.
 
     Raises
     ------
@@ -101,15 +115,19 @@ def sync(*, client: ApiClient) -> AvailableIntegrations | None:
 
     Returns
     -------
-        AvailableIntegrations
+        Union[AvailableIntegrations, HTTPValidationError]
     """
     return sync_detailed(client=client).parsed
 
 
-async def asyncio_detailed(*, client: ApiClient) -> Response[AvailableIntegrations]:
+async def asyncio_detailed(*, client: ApiClient) -> Response[AvailableIntegrations | HTTPValidationError]:
     """List Available Integrations.
 
-     List all of the available integrations to be created in Galileo.
+     List the integration providers that can be created in Galileo.
+
+    Returns
+    -------
+        Every supported LLM provider name, plus the decision-only providers the client can decode.
 
     Raises
     ------
@@ -118,7 +136,7 @@ async def asyncio_detailed(*, client: ApiClient) -> Response[AvailableIntegratio
 
     Returns
     -------
-        Response[AvailableIntegrations]
+        Response[Union[AvailableIntegrations, HTTPValidationError]]
     """
     kwargs = _get_kwargs()
 
@@ -127,10 +145,14 @@ async def asyncio_detailed(*, client: ApiClient) -> Response[AvailableIntegratio
     return _build_response(client=client, response=response)
 
 
-async def asyncio(*, client: ApiClient) -> AvailableIntegrations | None:
+async def asyncio(*, client: ApiClient) -> AvailableIntegrations | HTTPValidationError | None:
     """List Available Integrations.
 
-     List all of the available integrations to be created in Galileo.
+     List the integration providers that can be created in Galileo.
+
+    Returns
+    -------
+        Every supported LLM provider name, plus the decision-only providers the client can decode.
 
     Raises
     ------
@@ -139,6 +161,6 @@ async def asyncio(*, client: ApiClient) -> AvailableIntegrations | None:
 
     Returns
     -------
-        AvailableIntegrations
+        Union[AvailableIntegrations, HTTPValidationError]
     """
     return (await asyncio_detailed(client=client)).parsed

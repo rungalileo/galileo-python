@@ -18,7 +18,7 @@ from galileo_core.helpers.api_client import ApiClient
 
 from ... import errors
 from ...models.annotation_queue_export_request import AnnotationQueueExportRequest
-from ...models.annotation_queue_export_url_response import AnnotationQueueExportUrlResponse
+from ...models.export_presigned_url_response import ExportPresignedUrlResponse
 from ...models.http_validation_error import HTTPValidationError
 from ...types import Response
 
@@ -42,11 +42,9 @@ def _get_kwargs(queue_id: str, *, body: AnnotationQueueExportRequest) -> dict[st
     return _kwargs
 
 
-def _parse_response(
-    *, client: ApiClient, response: httpx.Response
-) -> AnnotationQueueExportUrlResponse | HTTPValidationError:
+def _parse_response(*, client: ApiClient, response: httpx.Response) -> ExportPresignedUrlResponse | HTTPValidationError:
     if response.status_code == 200:
-        return AnnotationQueueExportUrlResponse.from_dict(response.json())
+        return ExportPresignedUrlResponse.from_dict(response.json())
 
     if response.status_code == 422:
         return HTTPValidationError.from_dict(response.json())
@@ -71,7 +69,7 @@ def _parse_response(
 
 def _build_response(
     *, client: ApiClient, response: httpx.Response
-) -> Response[AnnotationQueueExportUrlResponse | HTTPValidationError]:
+) -> Response[ExportPresignedUrlResponse | HTTPValidationError]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -82,7 +80,7 @@ def _build_response(
 
 def sync_detailed(
     queue_id: str, *, client: ApiClient, body: AnnotationQueueExportRequest
-) -> Response[AnnotationQueueExportUrlResponse | HTTPValidationError]:
+) -> Response[ExportPresignedUrlResponse | HTTPValidationError]:
     """Export Annotation Queue Records Url.
 
      Export selected records from an annotation queue and return a presigned download URL.
@@ -103,7 +101,7 @@ def sync_detailed(
 
     Returns
     -------
-        Response[Union[AnnotationQueueExportUrlResponse, HTTPValidationError]]
+        Response[Union[ExportPresignedUrlResponse, HTTPValidationError]]
     """
     kwargs = _get_kwargs(queue_id=queue_id, body=body)
 
@@ -114,7 +112,7 @@ def sync_detailed(
 
 def sync(
     queue_id: str, *, client: ApiClient, body: AnnotationQueueExportRequest
-) -> AnnotationQueueExportUrlResponse | HTTPValidationError | None:
+) -> ExportPresignedUrlResponse | HTTPValidationError | None:
     """Export Annotation Queue Records Url.
 
      Export selected records from an annotation queue and return a presigned download URL.
@@ -135,14 +133,14 @@ def sync(
 
     Returns
     -------
-        Union[AnnotationQueueExportUrlResponse, HTTPValidationError]
+        Union[ExportPresignedUrlResponse, HTTPValidationError]
     """
     return sync_detailed(queue_id=queue_id, client=client, body=body).parsed
 
 
 async def asyncio_detailed(
     queue_id: str, *, client: ApiClient, body: AnnotationQueueExportRequest
-) -> Response[AnnotationQueueExportUrlResponse | HTTPValidationError]:
+) -> Response[ExportPresignedUrlResponse | HTTPValidationError]:
     """Export Annotation Queue Records Url.
 
      Export selected records from an annotation queue and return a presigned download URL.
@@ -163,7 +161,7 @@ async def asyncio_detailed(
 
     Returns
     -------
-        Response[Union[AnnotationQueueExportUrlResponse, HTTPValidationError]]
+        Response[Union[ExportPresignedUrlResponse, HTTPValidationError]]
     """
     kwargs = _get_kwargs(queue_id=queue_id, body=body)
 
@@ -174,7 +172,7 @@ async def asyncio_detailed(
 
 async def asyncio(
     queue_id: str, *, client: ApiClient, body: AnnotationQueueExportRequest
-) -> AnnotationQueueExportUrlResponse | HTTPValidationError | None:
+) -> ExportPresignedUrlResponse | HTTPValidationError | None:
     """Export Annotation Queue Records Url.
 
      Export selected records from an annotation queue and return a presigned download URL.
@@ -195,6 +193,6 @@ async def asyncio(
 
     Returns
     -------
-        Union[AnnotationQueueExportUrlResponse, HTTPValidationError]
+        Union[ExportPresignedUrlResponse, HTTPValidationError]
     """
     return (await asyncio_detailed(queue_id=queue_id, client=client, body=body)).parsed

@@ -4,6 +4,8 @@ from typing import Any, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
+from ..types import UNSET, Unset
+
 T = TypeVar("T", bound="AnnotationTemplateUpdate")
 
 
@@ -14,10 +16,12 @@ class AnnotationTemplateUpdate:
     ----------
         name (str):
         criteria (Union[None, str]):
+        required (Union[None, Unset, bool]):
     """
 
     name: str
     criteria: None | str
+    required: None | Unset | bool = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -26,9 +30,14 @@ class AnnotationTemplateUpdate:
         criteria: None | str
         criteria = self.criteria
 
+        required: None | Unset | bool
+        required = UNSET if isinstance(self.required, Unset) else self.required
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update({"name": name, "criteria": criteria})
+        if required is not UNSET:
+            field_dict["required"] = required
 
         return field_dict
 
@@ -44,7 +53,16 @@ class AnnotationTemplateUpdate:
 
         criteria = _parse_criteria(d.pop("criteria"))
 
-        annotation_template_update = cls(name=name, criteria=criteria)
+        def _parse_required(data: object) -> None | Unset | bool:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | Unset | bool, data)
+
+        required = _parse_required(d.pop("required", UNSET))
+
+        annotation_template_update = cls(name=name, criteria=criteria, required=required)
 
         annotation_template_update.additional_properties = d
         return annotation_template_update

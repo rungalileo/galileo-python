@@ -18,6 +18,7 @@ from galileo_core.helpers.api_client import ApiClient
 
 from ... import errors
 from ...models.http_validation_error import HTTPValidationError
+from ...models.metric_settings_conflict_response import MetricSettingsConflictResponse
 from ...models.run_scorer_settings_patch_request import RunScorerSettingsPatchRequest
 from ...models.run_scorer_settings_response import RunScorerSettingsResponse
 from ...types import Response
@@ -43,9 +44,14 @@ def _get_kwargs(project_id: str, run_id: str, *, body: RunScorerSettingsPatchReq
     return _kwargs
 
 
-def _parse_response(*, client: ApiClient, response: httpx.Response) -> HTTPValidationError | RunScorerSettingsResponse:
+def _parse_response(
+    *, client: ApiClient, response: httpx.Response
+) -> HTTPValidationError | MetricSettingsConflictResponse | RunScorerSettingsResponse:
     if response.status_code == 200:
         return RunScorerSettingsResponse.from_dict(response.json())
+
+    if response.status_code == 409:
+        return MetricSettingsConflictResponse.from_dict(response.json())
 
     if response.status_code == 422:
         return HTTPValidationError.from_dict(response.json())
@@ -70,7 +76,7 @@ def _parse_response(*, client: ApiClient, response: httpx.Response) -> HTTPValid
 
 def _build_response(
     *, client: ApiClient, response: httpx.Response
-) -> Response[HTTPValidationError | RunScorerSettingsResponse]:
+) -> Response[HTTPValidationError | MetricSettingsConflictResponse | RunScorerSettingsResponse]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -81,8 +87,21 @@ def _build_response(
 
 def sync_detailed(
     project_id: str, run_id: str, *, client: ApiClient, body: RunScorerSettingsPatchRequest
-) -> Response[HTTPValidationError | RunScorerSettingsResponse]:
+) -> Response[HTTPValidationError | MetricSettingsConflictResponse | RunScorerSettingsResponse]:
     """Upsert Scorers Config.
+
+     Enable or disable a run's scorers, recomputing metrics for any newly enabled ones.
+
+    Args:
+        run_scorer_settings: Scorer settings to apply to the run.
+        run: Run resolved from the URL, verified to belong to the URL project.
+        a_ctx: Async request context supplying the read session and current user.
+        capabilities: Scorer types the client can decode; decision scorers are left out of the response
+    otherwise.
+
+    Returns
+    -------
+        The run's settings after the update.
 
     Args:
         project_id (str):
@@ -96,7 +115,7 @@ def sync_detailed(
 
     Returns
     -------
-        Response[Union[HTTPValidationError, RunScorerSettingsResponse]]
+        Response[Union[HTTPValidationError, MetricSettingsConflictResponse, RunScorerSettingsResponse]]
     """
     kwargs = _get_kwargs(project_id=project_id, run_id=run_id, body=body)
 
@@ -107,8 +126,21 @@ def sync_detailed(
 
 def sync(
     project_id: str, run_id: str, *, client: ApiClient, body: RunScorerSettingsPatchRequest
-) -> HTTPValidationError | RunScorerSettingsResponse | None:
+) -> HTTPValidationError | MetricSettingsConflictResponse | RunScorerSettingsResponse | None:
     """Upsert Scorers Config.
+
+     Enable or disable a run's scorers, recomputing metrics for any newly enabled ones.
+
+    Args:
+        run_scorer_settings: Scorer settings to apply to the run.
+        run: Run resolved from the URL, verified to belong to the URL project.
+        a_ctx: Async request context supplying the read session and current user.
+        capabilities: Scorer types the client can decode; decision scorers are left out of the response
+    otherwise.
+
+    Returns
+    -------
+        The run's settings after the update.
 
     Args:
         project_id (str):
@@ -122,15 +154,28 @@ def sync(
 
     Returns
     -------
-        Union[HTTPValidationError, RunScorerSettingsResponse]
+        Union[HTTPValidationError, MetricSettingsConflictResponse, RunScorerSettingsResponse]
     """
     return sync_detailed(project_id=project_id, run_id=run_id, client=client, body=body).parsed
 
 
 async def asyncio_detailed(
     project_id: str, run_id: str, *, client: ApiClient, body: RunScorerSettingsPatchRequest
-) -> Response[HTTPValidationError | RunScorerSettingsResponse]:
+) -> Response[HTTPValidationError | MetricSettingsConflictResponse | RunScorerSettingsResponse]:
     """Upsert Scorers Config.
+
+     Enable or disable a run's scorers, recomputing metrics for any newly enabled ones.
+
+    Args:
+        run_scorer_settings: Scorer settings to apply to the run.
+        run: Run resolved from the URL, verified to belong to the URL project.
+        a_ctx: Async request context supplying the read session and current user.
+        capabilities: Scorer types the client can decode; decision scorers are left out of the response
+    otherwise.
+
+    Returns
+    -------
+        The run's settings after the update.
 
     Args:
         project_id (str):
@@ -144,7 +189,7 @@ async def asyncio_detailed(
 
     Returns
     -------
-        Response[Union[HTTPValidationError, RunScorerSettingsResponse]]
+        Response[Union[HTTPValidationError, MetricSettingsConflictResponse, RunScorerSettingsResponse]]
     """
     kwargs = _get_kwargs(project_id=project_id, run_id=run_id, body=body)
 
@@ -155,8 +200,21 @@ async def asyncio_detailed(
 
 async def asyncio(
     project_id: str, run_id: str, *, client: ApiClient, body: RunScorerSettingsPatchRequest
-) -> HTTPValidationError | RunScorerSettingsResponse | None:
+) -> HTTPValidationError | MetricSettingsConflictResponse | RunScorerSettingsResponse | None:
     """Upsert Scorers Config.
+
+     Enable or disable a run's scorers, recomputing metrics for any newly enabled ones.
+
+    Args:
+        run_scorer_settings: Scorer settings to apply to the run.
+        run: Run resolved from the URL, verified to belong to the URL project.
+        a_ctx: Async request context supplying the read session and current user.
+        capabilities: Scorer types the client can decode; decision scorers are left out of the response
+    otherwise.
+
+    Returns
+    -------
+        The run's settings after the update.
 
     Args:
         project_id (str):
@@ -170,6 +228,6 @@ async def asyncio(
 
     Returns
     -------
-        Union[HTTPValidationError, RunScorerSettingsResponse]
+        Union[HTTPValidationError, MetricSettingsConflictResponse, RunScorerSettingsResponse]
     """
     return (await asyncio_detailed(project_id=project_id, run_id=run_id, client=client, body=body)).parsed

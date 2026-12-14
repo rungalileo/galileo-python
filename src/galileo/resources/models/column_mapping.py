@@ -23,6 +23,10 @@ class ColumnMapping:
         output (Union['ColumnMappingConfig', None, Unset, list[str]]):
         generated_output (Union['ColumnMappingConfig', None, Unset, list[str]]):
         metadata (Union['ColumnMappingConfig', None, Unset, list[str]]):
+        label (Union['ColumnMappingConfig', None, Unset, list[str]]):
+        evaluator_ground_truth (Union['ColumnMappingConfig', None, Unset, list[str]]):
+        tools (Union['ColumnMappingConfig', None, Unset, list[str]]):
+        documents (Union['ColumnMappingConfig', None, Unset, list[str]]):
         mgt (Union['ColumnMappingMgtType0', None, Unset]):
     """
 
@@ -30,6 +34,10 @@ class ColumnMapping:
     output: Union["ColumnMappingConfig", None, Unset, list[str]] = UNSET
     generated_output: Union["ColumnMappingConfig", None, Unset, list[str]] = UNSET
     metadata: Union["ColumnMappingConfig", None, Unset, list[str]] = UNSET
+    label: Union["ColumnMappingConfig", None, Unset, list[str]] = UNSET
+    evaluator_ground_truth: Union["ColumnMappingConfig", None, Unset, list[str]] = UNSET
+    tools: Union["ColumnMappingConfig", None, Unset, list[str]] = UNSET
+    documents: Union["ColumnMappingConfig", None, Unset, list[str]] = UNSET
     mgt: Union["ColumnMappingMgtType0", None, Unset] = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -81,6 +89,50 @@ class ColumnMapping:
         else:
             metadata = self.metadata
 
+        label: None | Unset | dict[str, Any] | list[str]
+        if isinstance(self.label, Unset):
+            label = UNSET
+        elif isinstance(self.label, ColumnMappingConfig):
+            label = self.label.to_dict()
+        elif isinstance(self.label, list):
+            label = self.label
+
+        else:
+            label = self.label
+
+        evaluator_ground_truth: None | Unset | dict[str, Any] | list[str]
+        if isinstance(self.evaluator_ground_truth, Unset):
+            evaluator_ground_truth = UNSET
+        elif isinstance(self.evaluator_ground_truth, ColumnMappingConfig):
+            evaluator_ground_truth = self.evaluator_ground_truth.to_dict()
+        elif isinstance(self.evaluator_ground_truth, list):
+            evaluator_ground_truth = self.evaluator_ground_truth
+
+        else:
+            evaluator_ground_truth = self.evaluator_ground_truth
+
+        tools: None | Unset | dict[str, Any] | list[str]
+        if isinstance(self.tools, Unset):
+            tools = UNSET
+        elif isinstance(self.tools, ColumnMappingConfig):
+            tools = self.tools.to_dict()
+        elif isinstance(self.tools, list):
+            tools = self.tools
+
+        else:
+            tools = self.tools
+
+        documents: None | Unset | dict[str, Any] | list[str]
+        if isinstance(self.documents, Unset):
+            documents = UNSET
+        elif isinstance(self.documents, ColumnMappingConfig):
+            documents = self.documents.to_dict()
+        elif isinstance(self.documents, list):
+            documents = self.documents
+
+        else:
+            documents = self.documents
+
         mgt: None | Unset | dict[str, Any]
         if isinstance(self.mgt, Unset):
             mgt = UNSET
@@ -100,6 +152,14 @@ class ColumnMapping:
             field_dict["generated_output"] = generated_output
         if metadata is not UNSET:
             field_dict["metadata"] = metadata
+        if label is not UNSET:
+            field_dict["label"] = label
+        if evaluator_ground_truth is not UNSET:
+            field_dict["evaluator_ground_truth"] = evaluator_ground_truth
+        if tools is not UNSET:
+            field_dict["tools"] = tools
+        if documents is not UNSET:
+            field_dict["documents"] = documents
         if mgt is not UNSET:
             field_dict["mgt"] = mgt
 
@@ -204,6 +264,98 @@ class ColumnMapping:
 
         metadata = _parse_metadata(d.pop("metadata", UNSET))
 
+        def _parse_label(data: object) -> Union["ColumnMappingConfig", None, Unset, list[str]]:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                return ColumnMappingConfig.from_dict(data)
+
+            except:  # noqa: E722
+                pass
+            try:
+                if not isinstance(data, list):
+                    raise TypeError()
+                return cast(list[str], data)
+
+            except:  # noqa: E722
+                pass
+            return cast(Union["ColumnMappingConfig", None, Unset, list[str]], data)
+
+        label = _parse_label(d.pop("label", UNSET))
+
+        def _parse_evaluator_ground_truth(data: object) -> Union["ColumnMappingConfig", None, Unset, list[str]]:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                return ColumnMappingConfig.from_dict(data)
+
+            except:  # noqa: E722
+                pass
+            try:
+                if not isinstance(data, list):
+                    raise TypeError()
+                return cast(list[str], data)
+
+            except:  # noqa: E722
+                pass
+            return cast(Union["ColumnMappingConfig", None, Unset, list[str]], data)
+
+        evaluator_ground_truth = _parse_evaluator_ground_truth(d.pop("evaluator_ground_truth", UNSET))
+
+        def _parse_tools(data: object) -> Union["ColumnMappingConfig", None, Unset, list[str]]:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                return ColumnMappingConfig.from_dict(data)
+
+            except:  # noqa: E722
+                pass
+            try:
+                if not isinstance(data, list):
+                    raise TypeError()
+                return cast(list[str], data)
+
+            except:  # noqa: E722
+                pass
+            return cast(Union["ColumnMappingConfig", None, Unset, list[str]], data)
+
+        tools = _parse_tools(d.pop("tools", UNSET))
+
+        def _parse_documents(data: object) -> Union["ColumnMappingConfig", None, Unset, list[str]]:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                return ColumnMappingConfig.from_dict(data)
+
+            except:  # noqa: E722
+                pass
+            try:
+                if not isinstance(data, list):
+                    raise TypeError()
+                return cast(list[str], data)
+
+            except:  # noqa: E722
+                pass
+            return cast(Union["ColumnMappingConfig", None, Unset, list[str]], data)
+
+        documents = _parse_documents(d.pop("documents", UNSET))
+
         def _parse_mgt(data: object) -> Union["ColumnMappingMgtType0", None, Unset]:
             if data is None:
                 return data
@@ -221,7 +373,15 @@ class ColumnMapping:
         mgt = _parse_mgt(d.pop("mgt", UNSET))
 
         column_mapping = cls(
-            input_=input_, output=output, generated_output=generated_output, metadata=metadata, mgt=mgt
+            input_=input_,
+            output=output,
+            generated_output=generated_output,
+            metadata=metadata,
+            label=label,
+            evaluator_ground_truth=evaluator_ground_truth,
+            tools=tools,
+            documents=documents,
+            mgt=mgt,
         )
 
         column_mapping.additional_properties = d

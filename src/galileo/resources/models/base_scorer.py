@@ -13,7 +13,6 @@ from ..models.node_type import NodeType
 from ..models.numeric_roll_up_method import NumericRollUpMethod
 from ..models.output_type_enum import OutputTypeEnum
 from ..models.roll_up_strategy import RollUpStrategy
-from ..models.scorer_name import ScorerName
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
@@ -25,6 +24,8 @@ if TYPE_CHECKING:
     from ..models.metadata_filter import MetadataFilter
     from ..models.modality_filter import ModalityFilter
     from ..models.node_name_filter import NodeNameFilter
+    from ..models.scorer_metadata_selection import ScorerMetadataSelection
+    from ..models.span_input_selection import SpanInputSelection
 
 
 T = TypeVar("T", bound="BaseScorer")
@@ -42,7 +43,6 @@ class BaseScorer:
         aggregates (Union['BaseScorerAggregatesType0', None, Unset]):
         aggregate_keys (Union[None, Unset, list[str]]):
         extra (Union['BaseScorerExtraType0', None, Unset]):
-        sub_scorers (Union[Unset, list[ScorerName]]):
         filters (Union[None, Unset, list[Union['MetadataFilter', 'ModalityFilter', 'NodeNameFilter']]]):
         metric_name (Union[None, Unset, str]):
         description (Union[None, Unset, str]):
@@ -51,6 +51,9 @@ class BaseScorer:
         num_judges (Union[None, Unset, int]):
         default_model_alias (Union[None, Unset, str]):
         ground_truth (Union[None, Unset, bool]):
+        metadata_selection (Union['ScorerMetadataSelection', None, Unset]):
+        span_input_selections (Union[None, Unset, list['SpanInputSelection']]):
+        require_matching_span (Union[Unset, bool]):  Default: False.
         regex_field (Union[Unset, str]):  Default: ''.
         registered_scorer_id (Union[None, Unset, str]):
         generated_scorer_id (Union[None, Unset, str]):
@@ -84,7 +87,6 @@ class BaseScorer:
     aggregates: Union["BaseScorerAggregatesType0", None, Unset] = UNSET
     aggregate_keys: None | Unset | list[str] = UNSET
     extra: Union["BaseScorerExtraType0", None, Unset] = UNSET
-    sub_scorers: Unset | list[ScorerName] = UNSET
     filters: None | Unset | list[Union["MetadataFilter", "ModalityFilter", "NodeNameFilter"]] = UNSET
     metric_name: None | Unset | str = UNSET
     description: None | Unset | str = UNSET
@@ -93,6 +95,9 @@ class BaseScorer:
     num_judges: None | Unset | int = UNSET
     default_model_alias: None | Unset | str = UNSET
     ground_truth: None | Unset | bool = UNSET
+    metadata_selection: Union["ScorerMetadataSelection", None, Unset] = UNSET
+    span_input_selections: None | Unset | list["SpanInputSelection"] = UNSET
+    require_matching_span: Unset | bool = False
     regex_field: Unset | str = ""
     registered_scorer_id: None | Unset | str = UNSET
     generated_scorer_id: None | Unset | str = UNSET
@@ -128,6 +133,7 @@ class BaseScorer:
         from ..models.chain_poll_template import ChainPollTemplate
         from ..models.metadata_filter import MetadataFilter
         from ..models.node_name_filter import NodeNameFilter
+        from ..models.scorer_metadata_selection import ScorerMetadataSelection
 
         scorer_name = self.scorer_name
 
@@ -176,13 +182,6 @@ class BaseScorer:
         else:
             extra = self.extra
 
-        sub_scorers: Unset | list[str] = UNSET
-        if not isinstance(self.sub_scorers, Unset):
-            sub_scorers = []
-            for sub_scorers_item_data in self.sub_scorers:
-                sub_scorers_item = sub_scorers_item_data.value
-                sub_scorers.append(sub_scorers_item)
-
         filters: None | Unset | list[dict[str, Any]]
         if isinstance(self.filters, Unset):
             filters = UNSET
@@ -225,6 +224,28 @@ class BaseScorer:
 
         ground_truth: None | Unset | bool
         ground_truth = UNSET if isinstance(self.ground_truth, Unset) else self.ground_truth
+
+        metadata_selection: None | Unset | dict[str, Any]
+        if isinstance(self.metadata_selection, Unset):
+            metadata_selection = UNSET
+        elif isinstance(self.metadata_selection, ScorerMetadataSelection):
+            metadata_selection = self.metadata_selection.to_dict()
+        else:
+            metadata_selection = self.metadata_selection
+
+        span_input_selections: None | Unset | list[dict[str, Any]]
+        if isinstance(self.span_input_selections, Unset):
+            span_input_selections = UNSET
+        elif isinstance(self.span_input_selections, list):
+            span_input_selections = []
+            for span_input_selections_type_0_item_data in self.span_input_selections:
+                span_input_selections_type_0_item = span_input_selections_type_0_item_data.to_dict()
+                span_input_selections.append(span_input_selections_type_0_item)
+
+        else:
+            span_input_selections = self.span_input_selections
+
+        require_matching_span = self.require_matching_span
 
         regex_field = self.regex_field
 
@@ -387,8 +408,6 @@ class BaseScorer:
             field_dict["aggregate_keys"] = aggregate_keys
         if extra is not UNSET:
             field_dict["extra"] = extra
-        if sub_scorers is not UNSET:
-            field_dict["sub_scorers"] = sub_scorers
         if filters is not UNSET:
             field_dict["filters"] = filters
         if metric_name is not UNSET:
@@ -405,6 +424,12 @@ class BaseScorer:
             field_dict["default_model_alias"] = default_model_alias
         if ground_truth is not UNSET:
             field_dict["ground_truth"] = ground_truth
+        if metadata_selection is not UNSET:
+            field_dict["metadata_selection"] = metadata_selection
+        if span_input_selections is not UNSET:
+            field_dict["span_input_selections"] = span_input_selections
+        if require_matching_span is not UNSET:
+            field_dict["require_matching_span"] = require_matching_span
         if regex_field is not UNSET:
             field_dict["regex_field"] = regex_field
         if registered_scorer_id is not UNSET:
@@ -464,6 +489,8 @@ class BaseScorer:
         from ..models.metadata_filter import MetadataFilter
         from ..models.modality_filter import ModalityFilter
         from ..models.node_name_filter import NodeNameFilter
+        from ..models.scorer_metadata_selection import ScorerMetadataSelection
+        from ..models.span_input_selection import SpanInputSelection
 
         d = dict(src_dict)
         scorer_name = d.pop("scorer_name", UNSET)
@@ -549,13 +576,6 @@ class BaseScorer:
             return cast(Union["BaseScorerExtraType0", None, Unset], data)
 
         extra = _parse_extra(d.pop("extra", UNSET))
-
-        sub_scorers = []
-        _sub_scorers = d.pop("sub_scorers", UNSET)
-        for sub_scorers_item_data in _sub_scorers or []:
-            sub_scorers_item = ScorerName(sub_scorers_item_data)
-
-            sub_scorers.append(sub_scorers_item)
 
         def _parse_filters(
             data: object,
@@ -672,6 +692,48 @@ class BaseScorer:
             return cast(None | Unset | bool, data)
 
         ground_truth = _parse_ground_truth(d.pop("ground_truth", UNSET))
+
+        def _parse_metadata_selection(data: object) -> Union["ScorerMetadataSelection", None, Unset]:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                return ScorerMetadataSelection.from_dict(data)
+
+            except:  # noqa: E722
+                pass
+            return cast(Union["ScorerMetadataSelection", None, Unset], data)
+
+        metadata_selection = _parse_metadata_selection(d.pop("metadata_selection", UNSET))
+
+        def _parse_span_input_selections(data: object) -> None | Unset | list["SpanInputSelection"]:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, list):
+                    raise TypeError()
+                span_input_selections_type_0 = []
+                _span_input_selections_type_0 = data
+                for span_input_selections_type_0_item_data in _span_input_selections_type_0:
+                    span_input_selections_type_0_item = SpanInputSelection.from_dict(
+                        span_input_selections_type_0_item_data
+                    )
+
+                    span_input_selections_type_0.append(span_input_selections_type_0_item)
+
+                return span_input_selections_type_0
+            except:  # noqa: E722
+                pass
+            return cast(None | Unset | list["SpanInputSelection"], data)
+
+        span_input_selections = _parse_span_input_selections(d.pop("span_input_selections", UNSET))
+
+        require_matching_span = d.pop("require_matching_span", UNSET)
 
         regex_field = d.pop("regex_field", UNSET)
 
@@ -995,7 +1057,6 @@ class BaseScorer:
             aggregates=aggregates,
             aggregate_keys=aggregate_keys,
             extra=extra,
-            sub_scorers=sub_scorers,
             filters=filters,
             metric_name=metric_name,
             description=description,
@@ -1004,6 +1065,9 @@ class BaseScorer:
             num_judges=num_judges,
             default_model_alias=default_model_alias,
             ground_truth=ground_truth,
+            metadata_selection=metadata_selection,
+            span_input_selections=span_input_selections,
+            require_matching_span=require_matching_span,
             regex_field=regex_field,
             registered_scorer_id=registered_scorer_id,
             generated_scorer_id=generated_scorer_id,

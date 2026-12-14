@@ -4,7 +4,6 @@ from typing import TYPE_CHECKING, Any, TypeVar, Union, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..models.scorer_name import ScorerName
 from ..models.task_type import TaskType
 from ..types import UNSET, Unset
 
@@ -12,31 +11,11 @@ if TYPE_CHECKING:
     from ..models.agentic_session_success_scorer import AgenticSessionSuccessScorer
     from ..models.agentic_workflow_success_scorer import AgenticWorkflowSuccessScorer
     from ..models.base_scorer import BaseScorer
-    from ..models.bleu_scorer import BleuScorer
-    from ..models.chunk_attribution_utilization_scorer import ChunkAttributionUtilizationScorer
     from ..models.completeness_scorer import CompletenessScorer
     from ..models.context_adherence_scorer import ContextAdherenceScorer
     from ..models.context_relevance_scorer import ContextRelevanceScorer
     from ..models.correctness_scorer import CorrectnessScorer
     from ..models.create_job_response_validation_config_type_0 import CreateJobResponseValidationConfigType0
-    from ..models.customized_agentic_session_success_gpt_scorer import CustomizedAgenticSessionSuccessGPTScorer
-    from ..models.customized_agentic_workflow_success_gpt_scorer import CustomizedAgenticWorkflowSuccessGPTScorer
-    from ..models.customized_chunk_attribution_utilization_gpt_scorer import (
-        CustomizedChunkAttributionUtilizationGPTScorer,
-    )
-    from ..models.customized_completeness_gpt_scorer import CustomizedCompletenessGPTScorer
-    from ..models.customized_factuality_gpt_scorer import CustomizedFactualityGPTScorer
-    from ..models.customized_ground_truth_adherence_gpt_scorer import CustomizedGroundTruthAdherenceGPTScorer
-    from ..models.customized_groundedness_gpt_scorer import CustomizedGroundednessGPTScorer
-    from ..models.customized_input_sexist_gpt_scorer import CustomizedInputSexistGPTScorer
-    from ..models.customized_input_toxicity_gpt_scorer import CustomizedInputToxicityGPTScorer
-    from ..models.customized_instruction_adherence_gpt_scorer import CustomizedInstructionAdherenceGPTScorer
-    from ..models.customized_prompt_injection_gpt_scorer import CustomizedPromptInjectionGPTScorer
-    from ..models.customized_sexist_gpt_scorer import CustomizedSexistGPTScorer
-    from ..models.customized_tool_error_rate_gpt_scorer import CustomizedToolErrorRateGPTScorer
-    from ..models.customized_tool_selection_quality_gpt_scorer import CustomizedToolSelectionQualityGPTScorer
-    from ..models.customized_toxicity_gpt_scorer import CustomizedToxicityGPTScorer
-    from ..models.fine_tuned_scorer import FineTunedScorer
     from ..models.ground_truth_adherence_scorer import GroundTruthAdherenceScorer
     from ..models.input_pii_scorer import InputPIIScorer
     from ..models.input_sexist_scorer import InputSexistScorer
@@ -48,17 +27,12 @@ if TYPE_CHECKING:
     from ..models.output_tone_scorer import OutputToneScorer
     from ..models.output_toxicity_scorer import OutputToxicityScorer
     from ..models.prompt_injection_scorer import PromptInjectionScorer
-    from ..models.prompt_perplexity_scorer import PromptPerplexityScorer
     from ..models.prompt_run_settings import PromptRunSettings
-    from ..models.registered_scorer import RegisteredScorer
-    from ..models.rouge_scorer import RougeScorer
-    from ..models.scorer_config import ScorerConfig
-    from ..models.scorers_configuration import ScorersConfiguration
+    from ..models.runtime_scorer_config import RuntimeScorerConfig
     from ..models.segment_filter import SegmentFilter
     from ..models.task_resource_limits import TaskResourceLimits
     from ..models.tool_error_rate_scorer import ToolErrorRateScorer
     from ..models.tool_selection_quality_scorer import ToolSelectionQualityScorer
-    from ..models.uncertainty_scorer import UncertaintyScorer
 
 
 T = TypeVar("T", bound="CreateJobResponse")
@@ -84,7 +58,6 @@ class CreateJobResponse:
         tasks (Union[None, Unset, list[str]]):
         non_inference_logged (Union[Unset, bool]):  Default: False.
         migration_name (Union[None, Unset, str]):
-        xray (Union[Unset, bool]):  Default: True.
         process_existing_inference_runs (Union[Unset, bool]):  Default: False.
         feature_names (Union[None, Unset, list[str]]):
         prompt_dataset_id (Union[None, Unset, str]):
@@ -95,37 +68,22 @@ class CreateJobResponse:
         protect_trace_id (Union[None, Unset, str]):
         protect_scorer_payload (Union[None, Unset, str]):
         prompt_settings (Union['PromptRunSettings', None, Unset]):
-        scorers (Union[None, Unset, list['ScorerConfig'], list[Union['AgenticSessionSuccessScorer',
-            'AgenticWorkflowSuccessScorer', 'BleuScorer', 'ChunkAttributionUtilizationScorer', 'CompletenessScorer',
-            'ContextAdherenceScorer', 'ContextRelevanceScorer', 'CorrectnessScorer', 'GroundTruthAdherenceScorer',
-            'InputPIIScorer', 'InputSexistScorer', 'InputToneScorer', 'InputToxicityScorer', 'InstructionAdherenceScorer',
-            'OutputPIIScorer', 'OutputSexistScorer', 'OutputToneScorer', 'OutputToxicityScorer', 'PromptInjectionScorer',
-            'PromptPerplexityScorer', 'RougeScorer', 'ToolErrorRateScorer', 'ToolSelectionQualityScorer',
-            'UncertaintyScorer']]]): For G2.0 we send all scorers as ScorerConfig, for G1.0 we send preset scorers  as
-            GalileoScorer
-        prompt_registered_scorers_configuration (Union[None, Unset, list['RegisteredScorer']]):
+        scorers (Union[None, Unset, list['RuntimeScorerConfig'], list[Union['AgenticSessionSuccessScorer',
+            'AgenticWorkflowSuccessScorer', 'CompletenessScorer', 'ContextAdherenceScorer', 'ContextRelevanceScorer',
+            'CorrectnessScorer', 'GroundTruthAdherenceScorer', 'InputPIIScorer', 'InputSexistScorer', 'InputToneScorer',
+            'InputToxicityScorer', 'InstructionAdherenceScorer', 'OutputPIIScorer', 'OutputSexistScorer',
+            'OutputToneScorer', 'OutputToxicityScorer', 'PromptInjectionScorer', 'ToolErrorRateScorer',
+            'ToolSelectionQualityScorer']]]): For G2.0 we send all scorers as ScorerConfig, for G1.0 we send preset scorers
+            as GalileoScorer
         prompt_generated_scorers_configuration (Union[None, Unset, list[str]]):
-        prompt_finetuned_scorers_configuration (Union[None, Unset, list['FineTunedScorer']]):
-        prompt_scorers_configuration (Union['ScorersConfiguration', None, Unset]):
-        prompt_customized_scorers_configuration (Union[None, Unset,
-            list[Union['CustomizedAgenticSessionSuccessGPTScorer', 'CustomizedAgenticWorkflowSuccessGPTScorer',
-            'CustomizedChunkAttributionUtilizationGPTScorer', 'CustomizedCompletenessGPTScorer',
-            'CustomizedFactualityGPTScorer', 'CustomizedGroundTruthAdherenceGPTScorer', 'CustomizedGroundednessGPTScorer',
-            'CustomizedInputSexistGPTScorer', 'CustomizedInputToxicityGPTScorer', 'CustomizedInstructionAdherenceGPTScorer',
-            'CustomizedPromptInjectionGPTScorer', 'CustomizedSexistGPTScorer', 'CustomizedToolErrorRateGPTScorer',
-            'CustomizedToolSelectionQualityGPTScorer', 'CustomizedToxicityGPTScorer']]]):
         prompt_scorer_settings (Union['BaseScorer', None, Unset]):
-        scorer_config (Union['ScorerConfig', None, Unset]):
-        sub_scorers (Union[Unset, list[ScorerName]]):
+        scorer_config (Union['RuntimeScorerConfig', None, Unset]):
         luna_model (Union[None, Unset, str]):
         segment_filters (Union[None, Unset, list['SegmentFilter']]):
         is_session (Union[None, Unset, bool]):
         validation_config (Union['CreateJobResponseValidationConfigType0', None, Unset]):
         upload_data_in_separate_task (Union[Unset, bool]):  Default: True.
-        log_metric_computing_records (Union[Unset, bool]):  Default: True.
-        stream_metrics (Union[Unset, bool]):  Default: False.
         multijudge_average_boolean_metrics (Union[Unset, bool]):  Default: False.
-        store_metric_ids (Union[Unset, bool]):  Default: False.
         trace_ids (Union[Unset, list[str]]):
     """
 
@@ -144,7 +102,6 @@ class CreateJobResponse:
     tasks: None | Unset | list[str] = UNSET
     non_inference_logged: Unset | bool = False
     migration_name: None | Unset | str = UNSET
-    xray: Unset | bool = True
     process_existing_inference_runs: Unset | bool = False
     feature_names: None | Unset | list[str] = UNSET
     prompt_dataset_id: None | Unset | str = UNSET
@@ -158,13 +115,11 @@ class CreateJobResponse:
     scorers: (
         None
         | Unset
-        | list["ScorerConfig"]
+        | list["RuntimeScorerConfig"]
         | list[
             Union[
                 "AgenticSessionSuccessScorer",
                 "AgenticWorkflowSuccessScorer",
-                "BleuScorer",
-                "ChunkAttributionUtilizationScorer",
                 "CompletenessScorer",
                 "ContextAdherenceScorer",
                 "ContextRelevanceScorer",
@@ -180,53 +135,20 @@ class CreateJobResponse:
                 "OutputToneScorer",
                 "OutputToxicityScorer",
                 "PromptInjectionScorer",
-                "PromptPerplexityScorer",
-                "RougeScorer",
                 "ToolErrorRateScorer",
                 "ToolSelectionQualityScorer",
-                "UncertaintyScorer",
             ]
         ]
     ) = UNSET
-    prompt_registered_scorers_configuration: None | Unset | list["RegisteredScorer"] = UNSET
     prompt_generated_scorers_configuration: None | Unset | list[str] = UNSET
-    prompt_finetuned_scorers_configuration: None | Unset | list["FineTunedScorer"] = UNSET
-    prompt_scorers_configuration: Union["ScorersConfiguration", None, Unset] = UNSET
-    prompt_customized_scorers_configuration: (
-        None
-        | Unset
-        | list[
-            Union[
-                "CustomizedAgenticSessionSuccessGPTScorer",
-                "CustomizedAgenticWorkflowSuccessGPTScorer",
-                "CustomizedChunkAttributionUtilizationGPTScorer",
-                "CustomizedCompletenessGPTScorer",
-                "CustomizedFactualityGPTScorer",
-                "CustomizedGroundTruthAdherenceGPTScorer",
-                "CustomizedGroundednessGPTScorer",
-                "CustomizedInputSexistGPTScorer",
-                "CustomizedInputToxicityGPTScorer",
-                "CustomizedInstructionAdherenceGPTScorer",
-                "CustomizedPromptInjectionGPTScorer",
-                "CustomizedSexistGPTScorer",
-                "CustomizedToolErrorRateGPTScorer",
-                "CustomizedToolSelectionQualityGPTScorer",
-                "CustomizedToxicityGPTScorer",
-            ]
-        ]
-    ) = UNSET
     prompt_scorer_settings: Union["BaseScorer", None, Unset] = UNSET
-    scorer_config: Union["ScorerConfig", None, Unset] = UNSET
-    sub_scorers: Unset | list[ScorerName] = UNSET
+    scorer_config: Union["RuntimeScorerConfig", None, Unset] = UNSET
     luna_model: None | Unset | str = UNSET
     segment_filters: None | Unset | list["SegmentFilter"] = UNSET
     is_session: None | Unset | bool = UNSET
     validation_config: Union["CreateJobResponseValidationConfigType0", None, Unset] = UNSET
     upload_data_in_separate_task: Unset | bool = True
-    log_metric_computing_records: Unset | bool = True
-    stream_metrics: Unset | bool = False
     multijudge_average_boolean_metrics: Unset | bool = False
-    store_metric_ids: Unset | bool = False
     trace_ids: Unset | list[str] = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -234,29 +156,11 @@ class CreateJobResponse:
         from ..models.agentic_session_success_scorer import AgenticSessionSuccessScorer
         from ..models.agentic_workflow_success_scorer import AgenticWorkflowSuccessScorer
         from ..models.base_scorer import BaseScorer
-        from ..models.bleu_scorer import BleuScorer
-        from ..models.chunk_attribution_utilization_scorer import ChunkAttributionUtilizationScorer
         from ..models.completeness_scorer import CompletenessScorer
         from ..models.context_adherence_scorer import ContextAdherenceScorer
         from ..models.context_relevance_scorer import ContextRelevanceScorer
         from ..models.correctness_scorer import CorrectnessScorer
         from ..models.create_job_response_validation_config_type_0 import CreateJobResponseValidationConfigType0
-        from ..models.customized_agentic_session_success_gpt_scorer import CustomizedAgenticSessionSuccessGPTScorer
-        from ..models.customized_agentic_workflow_success_gpt_scorer import CustomizedAgenticWorkflowSuccessGPTScorer
-        from ..models.customized_chunk_attribution_utilization_gpt_scorer import (
-            CustomizedChunkAttributionUtilizationGPTScorer,
-        )
-        from ..models.customized_completeness_gpt_scorer import CustomizedCompletenessGPTScorer
-        from ..models.customized_factuality_gpt_scorer import CustomizedFactualityGPTScorer
-        from ..models.customized_ground_truth_adherence_gpt_scorer import CustomizedGroundTruthAdherenceGPTScorer
-        from ..models.customized_groundedness_gpt_scorer import CustomizedGroundednessGPTScorer
-        from ..models.customized_input_sexist_gpt_scorer import CustomizedInputSexistGPTScorer
-        from ..models.customized_instruction_adherence_gpt_scorer import CustomizedInstructionAdherenceGPTScorer
-        from ..models.customized_prompt_injection_gpt_scorer import CustomizedPromptInjectionGPTScorer
-        from ..models.customized_sexist_gpt_scorer import CustomizedSexistGPTScorer
-        from ..models.customized_tool_error_rate_gpt_scorer import CustomizedToolErrorRateGPTScorer
-        from ..models.customized_tool_selection_quality_gpt_scorer import CustomizedToolSelectionQualityGPTScorer
-        from ..models.customized_toxicity_gpt_scorer import CustomizedToxicityGPTScorer
         from ..models.ground_truth_adherence_scorer import GroundTruthAdherenceScorer
         from ..models.input_pii_scorer import InputPIIScorer
         from ..models.input_sexist_scorer import InputSexistScorer
@@ -268,14 +172,10 @@ class CreateJobResponse:
         from ..models.output_tone_scorer import OutputToneScorer
         from ..models.output_toxicity_scorer import OutputToxicityScorer
         from ..models.prompt_injection_scorer import PromptInjectionScorer
-        from ..models.prompt_perplexity_scorer import PromptPerplexityScorer
         from ..models.prompt_run_settings import PromptRunSettings
-        from ..models.rouge_scorer import RougeScorer
-        from ..models.scorer_config import ScorerConfig
-        from ..models.scorers_configuration import ScorersConfiguration
+        from ..models.runtime_scorer_config import RuntimeScorerConfig
         from ..models.task_resource_limits import TaskResourceLimits
         from ..models.tool_error_rate_scorer import ToolErrorRateScorer
-        from ..models.tool_selection_quality_scorer import ToolSelectionQualityScorer
 
         project_id = self.project_id
 
@@ -347,8 +247,6 @@ class CreateJobResponse:
         migration_name: None | Unset | str
         migration_name = UNSET if isinstance(self.migration_name, Unset) else self.migration_name
 
-        xray = self.xray
-
         process_existing_inference_runs = self.process_existing_inference_runs
 
         feature_names: None | Unset | list[str]
@@ -412,23 +310,16 @@ class CreateJobResponse:
                     scorers_type_1_item_data,
                     AgenticWorkflowSuccessScorer
                     | AgenticSessionSuccessScorer
-                    | BleuScorer
-                    | ChunkAttributionUtilizationScorer
-                    | (CompletenessScorer | ContextAdherenceScorer)
-                    | ContextRelevanceScorer
-                    | CorrectnessScorer
-                    | (GroundTruthAdherenceScorer | InputPIIScorer | InputSexistScorer | InputToneScorer)
-                    | (InputToxicityScorer | InstructionAdherenceScorer)
-                    | OutputPIIScorer
-                    | OutputSexistScorer
-                    | (
-                        OutputToneScorer
-                        | OutputToxicityScorer
-                        | PromptInjectionScorer
-                        | PromptPerplexityScorer
-                        | (RougeScorer | ToolErrorRateScorer)
-                        | ToolSelectionQualityScorer
-                    ),
+                    | CompletenessScorer
+                    | ContextAdherenceScorer
+                    | (ContextRelevanceScorer | CorrectnessScorer)
+                    | GroundTruthAdherenceScorer
+                    | InputPIIScorer
+                    | (InputSexistScorer | InputToneScorer | InputToxicityScorer | InstructionAdherenceScorer)
+                    | (OutputPIIScorer | OutputSexistScorer)
+                    | OutputToneScorer
+                    | OutputToxicityScorer
+                    | (PromptInjectionScorer | ToolErrorRateScorer),
                 ):
                     scorers_type_1_item = scorers_type_1_item_data.to_dict()
                 else:
@@ -439,22 +330,6 @@ class CreateJobResponse:
         else:
             scorers = self.scorers
 
-        prompt_registered_scorers_configuration: None | Unset | list[dict[str, Any]]
-        if isinstance(self.prompt_registered_scorers_configuration, Unset):
-            prompt_registered_scorers_configuration = UNSET
-        elif isinstance(self.prompt_registered_scorers_configuration, list):
-            prompt_registered_scorers_configuration = []
-            for (
-                prompt_registered_scorers_configuration_type_0_item_data
-            ) in self.prompt_registered_scorers_configuration:
-                prompt_registered_scorers_configuration_type_0_item = (
-                    prompt_registered_scorers_configuration_type_0_item_data.to_dict()
-                )
-                prompt_registered_scorers_configuration.append(prompt_registered_scorers_configuration_type_0_item)
-
-        else:
-            prompt_registered_scorers_configuration = self.prompt_registered_scorers_configuration
-
         prompt_generated_scorers_configuration: None | Unset | list[str]
         if isinstance(self.prompt_generated_scorers_configuration, Unset):
             prompt_generated_scorers_configuration = UNSET
@@ -463,67 +338,6 @@ class CreateJobResponse:
 
         else:
             prompt_generated_scorers_configuration = self.prompt_generated_scorers_configuration
-
-        prompt_finetuned_scorers_configuration: None | Unset | list[dict[str, Any]]
-        if isinstance(self.prompt_finetuned_scorers_configuration, Unset):
-            prompt_finetuned_scorers_configuration = UNSET
-        elif isinstance(self.prompt_finetuned_scorers_configuration, list):
-            prompt_finetuned_scorers_configuration = []
-            for prompt_finetuned_scorers_configuration_type_0_item_data in self.prompt_finetuned_scorers_configuration:
-                prompt_finetuned_scorers_configuration_type_0_item = (
-                    prompt_finetuned_scorers_configuration_type_0_item_data.to_dict()
-                )
-                prompt_finetuned_scorers_configuration.append(prompt_finetuned_scorers_configuration_type_0_item)
-
-        else:
-            prompt_finetuned_scorers_configuration = self.prompt_finetuned_scorers_configuration
-
-        prompt_scorers_configuration: None | Unset | dict[str, Any]
-        if isinstance(self.prompt_scorers_configuration, Unset):
-            prompt_scorers_configuration = UNSET
-        elif isinstance(self.prompt_scorers_configuration, ScorersConfiguration):
-            prompt_scorers_configuration = self.prompt_scorers_configuration.to_dict()
-        else:
-            prompt_scorers_configuration = self.prompt_scorers_configuration
-
-        prompt_customized_scorers_configuration: None | Unset | list[dict[str, Any]]
-        if isinstance(self.prompt_customized_scorers_configuration, Unset):
-            prompt_customized_scorers_configuration = UNSET
-        elif isinstance(self.prompt_customized_scorers_configuration, list):
-            prompt_customized_scorers_configuration = []
-            for (
-                prompt_customized_scorers_configuration_type_0_item_data
-            ) in self.prompt_customized_scorers_configuration:
-                prompt_customized_scorers_configuration_type_0_item: dict[str, Any]
-                if isinstance(
-                    prompt_customized_scorers_configuration_type_0_item_data,
-                    CustomizedAgenticSessionSuccessGPTScorer
-                    | CustomizedAgenticWorkflowSuccessGPTScorer
-                    | CustomizedChunkAttributionUtilizationGPTScorer
-                    | CustomizedCompletenessGPTScorer
-                    | (CustomizedFactualityGPTScorer | CustomizedGroundednessGPTScorer)
-                    | CustomizedInstructionAdherenceGPTScorer
-                    | CustomizedGroundTruthAdherenceGPTScorer
-                    | (
-                        CustomizedPromptInjectionGPTScorer
-                        | CustomizedSexistGPTScorer
-                        | CustomizedInputSexistGPTScorer
-                        | CustomizedToolSelectionQualityGPTScorer
-                    )
-                    | (CustomizedToolErrorRateGPTScorer | CustomizedToxicityGPTScorer),
-                ):
-                    prompt_customized_scorers_configuration_type_0_item = (
-                        prompt_customized_scorers_configuration_type_0_item_data.to_dict()
-                    )
-                else:
-                    prompt_customized_scorers_configuration_type_0_item = (
-                        prompt_customized_scorers_configuration_type_0_item_data.to_dict()
-                    )
-
-                prompt_customized_scorers_configuration.append(prompt_customized_scorers_configuration_type_0_item)
-
-        else:
-            prompt_customized_scorers_configuration = self.prompt_customized_scorers_configuration
 
         prompt_scorer_settings: None | Unset | dict[str, Any]
         if isinstance(self.prompt_scorer_settings, Unset):
@@ -536,17 +350,10 @@ class CreateJobResponse:
         scorer_config: None | Unset | dict[str, Any]
         if isinstance(self.scorer_config, Unset):
             scorer_config = UNSET
-        elif isinstance(self.scorer_config, ScorerConfig):
+        elif isinstance(self.scorer_config, RuntimeScorerConfig):
             scorer_config = self.scorer_config.to_dict()
         else:
             scorer_config = self.scorer_config
-
-        sub_scorers: Unset | list[str] = UNSET
-        if not isinstance(self.sub_scorers, Unset):
-            sub_scorers = []
-            for sub_scorers_item_data in self.sub_scorers:
-                sub_scorers_item = sub_scorers_item_data.value
-                sub_scorers.append(sub_scorers_item)
 
         luna_model: None | Unset | str
         luna_model = UNSET if isinstance(self.luna_model, Unset) else self.luna_model
@@ -576,13 +383,7 @@ class CreateJobResponse:
 
         upload_data_in_separate_task = self.upload_data_in_separate_task
 
-        log_metric_computing_records = self.log_metric_computing_records
-
-        stream_metrics = self.stream_metrics
-
         multijudge_average_boolean_metrics = self.multijudge_average_boolean_metrics
-
-        store_metric_ids = self.store_metric_ids
 
         trace_ids: Unset | list[str] = UNSET
         if not isinstance(self.trace_ids, Unset):
@@ -613,8 +414,6 @@ class CreateJobResponse:
             field_dict["non_inference_logged"] = non_inference_logged
         if migration_name is not UNSET:
             field_dict["migration_name"] = migration_name
-        if xray is not UNSET:
-            field_dict["xray"] = xray
         if process_existing_inference_runs is not UNSET:
             field_dict["process_existing_inference_runs"] = process_existing_inference_runs
         if feature_names is not UNSET:
@@ -637,22 +436,12 @@ class CreateJobResponse:
             field_dict["prompt_settings"] = prompt_settings
         if scorers is not UNSET:
             field_dict["scorers"] = scorers
-        if prompt_registered_scorers_configuration is not UNSET:
-            field_dict["prompt_registered_scorers_configuration"] = prompt_registered_scorers_configuration
         if prompt_generated_scorers_configuration is not UNSET:
             field_dict["prompt_generated_scorers_configuration"] = prompt_generated_scorers_configuration
-        if prompt_finetuned_scorers_configuration is not UNSET:
-            field_dict["prompt_finetuned_scorers_configuration"] = prompt_finetuned_scorers_configuration
-        if prompt_scorers_configuration is not UNSET:
-            field_dict["prompt_scorers_configuration"] = prompt_scorers_configuration
-        if prompt_customized_scorers_configuration is not UNSET:
-            field_dict["prompt_customized_scorers_configuration"] = prompt_customized_scorers_configuration
         if prompt_scorer_settings is not UNSET:
             field_dict["prompt_scorer_settings"] = prompt_scorer_settings
         if scorer_config is not UNSET:
             field_dict["scorer_config"] = scorer_config
-        if sub_scorers is not UNSET:
-            field_dict["sub_scorers"] = sub_scorers
         if luna_model is not UNSET:
             field_dict["luna_model"] = luna_model
         if segment_filters is not UNSET:
@@ -663,14 +452,8 @@ class CreateJobResponse:
             field_dict["validation_config"] = validation_config
         if upload_data_in_separate_task is not UNSET:
             field_dict["upload_data_in_separate_task"] = upload_data_in_separate_task
-        if log_metric_computing_records is not UNSET:
-            field_dict["log_metric_computing_records"] = log_metric_computing_records
-        if stream_metrics is not UNSET:
-            field_dict["stream_metrics"] = stream_metrics
         if multijudge_average_boolean_metrics is not UNSET:
             field_dict["multijudge_average_boolean_metrics"] = multijudge_average_boolean_metrics
-        if store_metric_ids is not UNSET:
-            field_dict["store_metric_ids"] = store_metric_ids
         if trace_ids is not UNSET:
             field_dict["trace_ids"] = trace_ids
 
@@ -681,31 +464,11 @@ class CreateJobResponse:
         from ..models.agentic_session_success_scorer import AgenticSessionSuccessScorer
         from ..models.agentic_workflow_success_scorer import AgenticWorkflowSuccessScorer
         from ..models.base_scorer import BaseScorer
-        from ..models.bleu_scorer import BleuScorer
-        from ..models.chunk_attribution_utilization_scorer import ChunkAttributionUtilizationScorer
         from ..models.completeness_scorer import CompletenessScorer
         from ..models.context_adherence_scorer import ContextAdherenceScorer
         from ..models.context_relevance_scorer import ContextRelevanceScorer
         from ..models.correctness_scorer import CorrectnessScorer
         from ..models.create_job_response_validation_config_type_0 import CreateJobResponseValidationConfigType0
-        from ..models.customized_agentic_session_success_gpt_scorer import CustomizedAgenticSessionSuccessGPTScorer
-        from ..models.customized_agentic_workflow_success_gpt_scorer import CustomizedAgenticWorkflowSuccessGPTScorer
-        from ..models.customized_chunk_attribution_utilization_gpt_scorer import (
-            CustomizedChunkAttributionUtilizationGPTScorer,
-        )
-        from ..models.customized_completeness_gpt_scorer import CustomizedCompletenessGPTScorer
-        from ..models.customized_factuality_gpt_scorer import CustomizedFactualityGPTScorer
-        from ..models.customized_ground_truth_adherence_gpt_scorer import CustomizedGroundTruthAdherenceGPTScorer
-        from ..models.customized_groundedness_gpt_scorer import CustomizedGroundednessGPTScorer
-        from ..models.customized_input_sexist_gpt_scorer import CustomizedInputSexistGPTScorer
-        from ..models.customized_input_toxicity_gpt_scorer import CustomizedInputToxicityGPTScorer
-        from ..models.customized_instruction_adherence_gpt_scorer import CustomizedInstructionAdherenceGPTScorer
-        from ..models.customized_prompt_injection_gpt_scorer import CustomizedPromptInjectionGPTScorer
-        from ..models.customized_sexist_gpt_scorer import CustomizedSexistGPTScorer
-        from ..models.customized_tool_error_rate_gpt_scorer import CustomizedToolErrorRateGPTScorer
-        from ..models.customized_tool_selection_quality_gpt_scorer import CustomizedToolSelectionQualityGPTScorer
-        from ..models.customized_toxicity_gpt_scorer import CustomizedToxicityGPTScorer
-        from ..models.fine_tuned_scorer import FineTunedScorer
         from ..models.ground_truth_adherence_scorer import GroundTruthAdherenceScorer
         from ..models.input_pii_scorer import InputPIIScorer
         from ..models.input_sexist_scorer import InputSexistScorer
@@ -717,17 +480,12 @@ class CreateJobResponse:
         from ..models.output_tone_scorer import OutputToneScorer
         from ..models.output_toxicity_scorer import OutputToxicityScorer
         from ..models.prompt_injection_scorer import PromptInjectionScorer
-        from ..models.prompt_perplexity_scorer import PromptPerplexityScorer
         from ..models.prompt_run_settings import PromptRunSettings
-        from ..models.registered_scorer import RegisteredScorer
-        from ..models.rouge_scorer import RougeScorer
-        from ..models.scorer_config import ScorerConfig
-        from ..models.scorers_configuration import ScorersConfiguration
+        from ..models.runtime_scorer_config import RuntimeScorerConfig
         from ..models.segment_filter import SegmentFilter
         from ..models.task_resource_limits import TaskResourceLimits
         from ..models.tool_error_rate_scorer import ToolErrorRateScorer
         from ..models.tool_selection_quality_scorer import ToolSelectionQualityScorer
-        from ..models.uncertainty_scorer import UncertaintyScorer
 
         d = dict(src_dict)
         project_id = d.pop("project_id")
@@ -857,8 +615,6 @@ class CreateJobResponse:
 
         migration_name = _parse_migration_name(d.pop("migration_name", UNSET))
 
-        xray = d.pop("xray", UNSET)
-
         process_existing_inference_runs = d.pop("process_existing_inference_runs", UNSET)
 
         def _parse_feature_names(data: object) -> None | Unset | list[str]:
@@ -961,13 +717,11 @@ class CreateJobResponse:
         ) -> (
             None
             | Unset
-            | list["ScorerConfig"]
+            | list["RuntimeScorerConfig"]
             | list[
                 Union[
                     "AgenticSessionSuccessScorer",
                     "AgenticWorkflowSuccessScorer",
-                    "BleuScorer",
-                    "ChunkAttributionUtilizationScorer",
                     "CompletenessScorer",
                     "ContextAdherenceScorer",
                     "ContextRelevanceScorer",
@@ -983,11 +737,8 @@ class CreateJobResponse:
                     "OutputToneScorer",
                     "OutputToxicityScorer",
                     "PromptInjectionScorer",
-                    "PromptPerplexityScorer",
-                    "RougeScorer",
                     "ToolErrorRateScorer",
                     "ToolSelectionQualityScorer",
-                    "UncertaintyScorer",
                 ]
             ]
         ):
@@ -1001,7 +752,7 @@ class CreateJobResponse:
                 scorers_type_0 = []
                 _scorers_type_0 = data
                 for scorers_type_0_item_data in _scorers_type_0:
-                    scorers_type_0_item = ScorerConfig.from_dict(scorers_type_0_item_data)
+                    scorers_type_0_item = RuntimeScorerConfig.from_dict(scorers_type_0_item_data)
 
                     scorers_type_0.append(scorers_type_0_item)
 
@@ -1020,8 +771,6 @@ class CreateJobResponse:
                     ) -> Union[
                         "AgenticSessionSuccessScorer",
                         "AgenticWorkflowSuccessScorer",
-                        "BleuScorer",
-                        "ChunkAttributionUtilizationScorer",
                         "CompletenessScorer",
                         "ContextAdherenceScorer",
                         "ContextRelevanceScorer",
@@ -1037,11 +786,8 @@ class CreateJobResponse:
                         "OutputToneScorer",
                         "OutputToxicityScorer",
                         "PromptInjectionScorer",
-                        "PromptPerplexityScorer",
-                        "RougeScorer",
                         "ToolErrorRateScorer",
                         "ToolSelectionQualityScorer",
-                        "UncertaintyScorer",
                     ]:
                         try:
                             if not isinstance(data, dict):
@@ -1054,20 +800,6 @@ class CreateJobResponse:
                             if not isinstance(data, dict):
                                 raise TypeError()
                             return AgenticSessionSuccessScorer.from_dict(data)
-
-                        except:  # noqa: E722
-                            pass
-                        try:
-                            if not isinstance(data, dict):
-                                raise TypeError()
-                            return BleuScorer.from_dict(data)
-
-                        except:  # noqa: E722
-                            pass
-                        try:
-                            if not isinstance(data, dict):
-                                raise TypeError()
-                            return ChunkAttributionUtilizationScorer.from_dict(data)
 
                         except:  # noqa: E722
                             pass
@@ -1179,34 +911,13 @@ class CreateJobResponse:
                         try:
                             if not isinstance(data, dict):
                                 raise TypeError()
-                            return PromptPerplexityScorer.from_dict(data)
-
-                        except:  # noqa: E722
-                            pass
-                        try:
-                            if not isinstance(data, dict):
-                                raise TypeError()
-                            return RougeScorer.from_dict(data)
-
-                        except:  # noqa: E722
-                            pass
-                        try:
-                            if not isinstance(data, dict):
-                                raise TypeError()
                             return ToolErrorRateScorer.from_dict(data)
-
-                        except:  # noqa: E722
-                            pass
-                        try:
-                            if not isinstance(data, dict):
-                                raise TypeError()
-                            return ToolSelectionQualityScorer.from_dict(data)
 
                         except:  # noqa: E722
                             pass
                         if not isinstance(data, dict):
                             raise TypeError()
-                        return UncertaintyScorer.from_dict(data)
+                        return ToolSelectionQualityScorer.from_dict(data)
 
                     scorers_type_1_item = _parse_scorers_type_1_item(scorers_type_1_item_data)
 
@@ -1218,13 +929,11 @@ class CreateJobResponse:
             return cast(
                 None
                 | Unset
-                | list["ScorerConfig"]
+                | list["RuntimeScorerConfig"]
                 | list[
                     Union[
                         "AgenticSessionSuccessScorer",
                         "AgenticWorkflowSuccessScorer",
-                        "BleuScorer",
-                        "ChunkAttributionUtilizationScorer",
                         "CompletenessScorer",
                         "ContextAdherenceScorer",
                         "ContextRelevanceScorer",
@@ -1240,47 +949,14 @@ class CreateJobResponse:
                         "OutputToneScorer",
                         "OutputToxicityScorer",
                         "PromptInjectionScorer",
-                        "PromptPerplexityScorer",
-                        "RougeScorer",
                         "ToolErrorRateScorer",
                         "ToolSelectionQualityScorer",
-                        "UncertaintyScorer",
                     ]
                 ],
                 data,
             )
 
         scorers = _parse_scorers(d.pop("scorers", UNSET))
-
-        def _parse_prompt_registered_scorers_configuration(data: object) -> None | Unset | list["RegisteredScorer"]:
-            if data is None:
-                return data
-            if isinstance(data, Unset):
-                return data
-            try:
-                if not isinstance(data, list):
-                    raise TypeError()
-                prompt_registered_scorers_configuration_type_0 = []
-                _prompt_registered_scorers_configuration_type_0 = data
-                for (
-                    prompt_registered_scorers_configuration_type_0_item_data
-                ) in _prompt_registered_scorers_configuration_type_0:
-                    prompt_registered_scorers_configuration_type_0_item = RegisteredScorer.from_dict(
-                        prompt_registered_scorers_configuration_type_0_item_data
-                    )
-
-                    prompt_registered_scorers_configuration_type_0.append(
-                        prompt_registered_scorers_configuration_type_0_item
-                    )
-
-                return prompt_registered_scorers_configuration_type_0
-            except:  # noqa: E722
-                pass
-            return cast(None | Unset | list["RegisteredScorer"], data)
-
-        prompt_registered_scorers_configuration = _parse_prompt_registered_scorers_configuration(
-            d.pop("prompt_registered_scorers_configuration", UNSET)
-        )
 
         def _parse_prompt_generated_scorers_configuration(data: object) -> None | Unset | list[str]:
             if data is None:
@@ -1300,253 +976,6 @@ class CreateJobResponse:
             d.pop("prompt_generated_scorers_configuration", UNSET)
         )
 
-        def _parse_prompt_finetuned_scorers_configuration(data: object) -> None | Unset | list["FineTunedScorer"]:
-            if data is None:
-                return data
-            if isinstance(data, Unset):
-                return data
-            try:
-                if not isinstance(data, list):
-                    raise TypeError()
-                prompt_finetuned_scorers_configuration_type_0 = []
-                _prompt_finetuned_scorers_configuration_type_0 = data
-                for (
-                    prompt_finetuned_scorers_configuration_type_0_item_data
-                ) in _prompt_finetuned_scorers_configuration_type_0:
-                    prompt_finetuned_scorers_configuration_type_0_item = FineTunedScorer.from_dict(
-                        prompt_finetuned_scorers_configuration_type_0_item_data
-                    )
-
-                    prompt_finetuned_scorers_configuration_type_0.append(
-                        prompt_finetuned_scorers_configuration_type_0_item
-                    )
-
-                return prompt_finetuned_scorers_configuration_type_0
-            except:  # noqa: E722
-                pass
-            return cast(None | Unset | list["FineTunedScorer"], data)
-
-        prompt_finetuned_scorers_configuration = _parse_prompt_finetuned_scorers_configuration(
-            d.pop("prompt_finetuned_scorers_configuration", UNSET)
-        )
-
-        def _parse_prompt_scorers_configuration(data: object) -> Union["ScorersConfiguration", None, Unset]:
-            if data is None:
-                return data
-            if isinstance(data, Unset):
-                return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                return ScorersConfiguration.from_dict(data)
-
-            except:  # noqa: E722
-                pass
-            return cast(Union["ScorersConfiguration", None, Unset], data)
-
-        prompt_scorers_configuration = _parse_prompt_scorers_configuration(d.pop("prompt_scorers_configuration", UNSET))
-
-        def _parse_prompt_customized_scorers_configuration(
-            data: object,
-        ) -> (
-            None
-            | Unset
-            | list[
-                Union[
-                    "CustomizedAgenticSessionSuccessGPTScorer",
-                    "CustomizedAgenticWorkflowSuccessGPTScorer",
-                    "CustomizedChunkAttributionUtilizationGPTScorer",
-                    "CustomizedCompletenessGPTScorer",
-                    "CustomizedFactualityGPTScorer",
-                    "CustomizedGroundTruthAdherenceGPTScorer",
-                    "CustomizedGroundednessGPTScorer",
-                    "CustomizedInputSexistGPTScorer",
-                    "CustomizedInputToxicityGPTScorer",
-                    "CustomizedInstructionAdherenceGPTScorer",
-                    "CustomizedPromptInjectionGPTScorer",
-                    "CustomizedSexistGPTScorer",
-                    "CustomizedToolErrorRateGPTScorer",
-                    "CustomizedToolSelectionQualityGPTScorer",
-                    "CustomizedToxicityGPTScorer",
-                ]
-            ]
-        ):
-            if data is None:
-                return data
-            if isinstance(data, Unset):
-                return data
-            try:
-                if not isinstance(data, list):
-                    raise TypeError()
-                prompt_customized_scorers_configuration_type_0 = []
-                _prompt_customized_scorers_configuration_type_0 = data
-                for (
-                    prompt_customized_scorers_configuration_type_0_item_data
-                ) in _prompt_customized_scorers_configuration_type_0:
-
-                    def _parse_prompt_customized_scorers_configuration_type_0_item(
-                        data: object,
-                    ) -> Union[
-                        "CustomizedAgenticSessionSuccessGPTScorer",
-                        "CustomizedAgenticWorkflowSuccessGPTScorer",
-                        "CustomizedChunkAttributionUtilizationGPTScorer",
-                        "CustomizedCompletenessGPTScorer",
-                        "CustomizedFactualityGPTScorer",
-                        "CustomizedGroundTruthAdherenceGPTScorer",
-                        "CustomizedGroundednessGPTScorer",
-                        "CustomizedInputSexistGPTScorer",
-                        "CustomizedInputToxicityGPTScorer",
-                        "CustomizedInstructionAdherenceGPTScorer",
-                        "CustomizedPromptInjectionGPTScorer",
-                        "CustomizedSexistGPTScorer",
-                        "CustomizedToolErrorRateGPTScorer",
-                        "CustomizedToolSelectionQualityGPTScorer",
-                        "CustomizedToxicityGPTScorer",
-                    ]:
-                        try:
-                            if not isinstance(data, dict):
-                                raise TypeError()
-                            return CustomizedAgenticSessionSuccessGPTScorer.from_dict(data)
-
-                        except:  # noqa: E722
-                            pass
-                        try:
-                            if not isinstance(data, dict):
-                                raise TypeError()
-                            return CustomizedAgenticWorkflowSuccessGPTScorer.from_dict(data)
-
-                        except:  # noqa: E722
-                            pass
-                        try:
-                            if not isinstance(data, dict):
-                                raise TypeError()
-                            return CustomizedChunkAttributionUtilizationGPTScorer.from_dict(data)
-
-                        except:  # noqa: E722
-                            pass
-                        try:
-                            if not isinstance(data, dict):
-                                raise TypeError()
-                            return CustomizedCompletenessGPTScorer.from_dict(data)
-
-                        except:  # noqa: E722
-                            pass
-                        try:
-                            if not isinstance(data, dict):
-                                raise TypeError()
-                            return CustomizedFactualityGPTScorer.from_dict(data)
-
-                        except:  # noqa: E722
-                            pass
-                        try:
-                            if not isinstance(data, dict):
-                                raise TypeError()
-                            return CustomizedGroundednessGPTScorer.from_dict(data)
-
-                        except:  # noqa: E722
-                            pass
-                        try:
-                            if not isinstance(data, dict):
-                                raise TypeError()
-                            return CustomizedInstructionAdherenceGPTScorer.from_dict(data)
-
-                        except:  # noqa: E722
-                            pass
-                        try:
-                            if not isinstance(data, dict):
-                                raise TypeError()
-                            return CustomizedGroundTruthAdherenceGPTScorer.from_dict(data)
-
-                        except:  # noqa: E722
-                            pass
-                        try:
-                            if not isinstance(data, dict):
-                                raise TypeError()
-                            return CustomizedPromptInjectionGPTScorer.from_dict(data)
-
-                        except:  # noqa: E722
-                            pass
-                        try:
-                            if not isinstance(data, dict):
-                                raise TypeError()
-                            return CustomizedSexistGPTScorer.from_dict(data)
-
-                        except:  # noqa: E722
-                            pass
-                        try:
-                            if not isinstance(data, dict):
-                                raise TypeError()
-                            return CustomizedInputSexistGPTScorer.from_dict(data)
-
-                        except:  # noqa: E722
-                            pass
-                        try:
-                            if not isinstance(data, dict):
-                                raise TypeError()
-                            return CustomizedToolSelectionQualityGPTScorer.from_dict(data)
-
-                        except:  # noqa: E722
-                            pass
-                        try:
-                            if not isinstance(data, dict):
-                                raise TypeError()
-                            return CustomizedToolErrorRateGPTScorer.from_dict(data)
-
-                        except:  # noqa: E722
-                            pass
-                        try:
-                            if not isinstance(data, dict):
-                                raise TypeError()
-                            return CustomizedToxicityGPTScorer.from_dict(data)
-
-                        except:  # noqa: E722
-                            pass
-                        if not isinstance(data, dict):
-                            raise TypeError()
-                        return CustomizedInputToxicityGPTScorer.from_dict(data)
-
-                    prompt_customized_scorers_configuration_type_0_item = (
-                        _parse_prompt_customized_scorers_configuration_type_0_item(
-                            prompt_customized_scorers_configuration_type_0_item_data
-                        )
-                    )
-
-                    prompt_customized_scorers_configuration_type_0.append(
-                        prompt_customized_scorers_configuration_type_0_item
-                    )
-
-                return prompt_customized_scorers_configuration_type_0
-            except:  # noqa: E722
-                pass
-            return cast(
-                None
-                | Unset
-                | list[
-                    Union[
-                        "CustomizedAgenticSessionSuccessGPTScorer",
-                        "CustomizedAgenticWorkflowSuccessGPTScorer",
-                        "CustomizedChunkAttributionUtilizationGPTScorer",
-                        "CustomizedCompletenessGPTScorer",
-                        "CustomizedFactualityGPTScorer",
-                        "CustomizedGroundTruthAdherenceGPTScorer",
-                        "CustomizedGroundednessGPTScorer",
-                        "CustomizedInputSexistGPTScorer",
-                        "CustomizedInputToxicityGPTScorer",
-                        "CustomizedInstructionAdherenceGPTScorer",
-                        "CustomizedPromptInjectionGPTScorer",
-                        "CustomizedSexistGPTScorer",
-                        "CustomizedToolErrorRateGPTScorer",
-                        "CustomizedToolSelectionQualityGPTScorer",
-                        "CustomizedToxicityGPTScorer",
-                    ]
-                ],
-                data,
-            )
-
-        prompt_customized_scorers_configuration = _parse_prompt_customized_scorers_configuration(
-            d.pop("prompt_customized_scorers_configuration", UNSET)
-        )
-
         def _parse_prompt_scorer_settings(data: object) -> Union["BaseScorer", None, Unset]:
             if data is None:
                 return data
@@ -1563,7 +992,7 @@ class CreateJobResponse:
 
         prompt_scorer_settings = _parse_prompt_scorer_settings(d.pop("prompt_scorer_settings", UNSET))
 
-        def _parse_scorer_config(data: object) -> Union["ScorerConfig", None, Unset]:
+        def _parse_scorer_config(data: object) -> Union["RuntimeScorerConfig", None, Unset]:
             if data is None:
                 return data
             if isinstance(data, Unset):
@@ -1571,20 +1000,13 @@ class CreateJobResponse:
             try:
                 if not isinstance(data, dict):
                     raise TypeError()
-                return ScorerConfig.from_dict(data)
+                return RuntimeScorerConfig.from_dict(data)
 
             except:  # noqa: E722
                 pass
-            return cast(Union["ScorerConfig", None, Unset], data)
+            return cast(Union["RuntimeScorerConfig", None, Unset], data)
 
         scorer_config = _parse_scorer_config(d.pop("scorer_config", UNSET))
-
-        sub_scorers = []
-        _sub_scorers = d.pop("sub_scorers", UNSET)
-        for sub_scorers_item_data in _sub_scorers or []:
-            sub_scorers_item = ScorerName(sub_scorers_item_data)
-
-            sub_scorers.append(sub_scorers_item)
 
         def _parse_luna_model(data: object) -> None | Unset | str:
             if data is None:
@@ -1644,13 +1066,7 @@ class CreateJobResponse:
 
         upload_data_in_separate_task = d.pop("upload_data_in_separate_task", UNSET)
 
-        log_metric_computing_records = d.pop("log_metric_computing_records", UNSET)
-
-        stream_metrics = d.pop("stream_metrics", UNSET)
-
         multijudge_average_boolean_metrics = d.pop("multijudge_average_boolean_metrics", UNSET)
-
-        store_metric_ids = d.pop("store_metric_ids", UNSET)
 
         trace_ids = cast(list[str], d.pop("trace_ids", UNSET))
 
@@ -1670,7 +1086,6 @@ class CreateJobResponse:
             tasks=tasks,
             non_inference_logged=non_inference_logged,
             migration_name=migration_name,
-            xray=xray,
             process_existing_inference_runs=process_existing_inference_runs,
             feature_names=feature_names,
             prompt_dataset_id=prompt_dataset_id,
@@ -1682,23 +1097,15 @@ class CreateJobResponse:
             protect_scorer_payload=protect_scorer_payload,
             prompt_settings=prompt_settings,
             scorers=scorers,
-            prompt_registered_scorers_configuration=prompt_registered_scorers_configuration,
             prompt_generated_scorers_configuration=prompt_generated_scorers_configuration,
-            prompt_finetuned_scorers_configuration=prompt_finetuned_scorers_configuration,
-            prompt_scorers_configuration=prompt_scorers_configuration,
-            prompt_customized_scorers_configuration=prompt_customized_scorers_configuration,
             prompt_scorer_settings=prompt_scorer_settings,
             scorer_config=scorer_config,
-            sub_scorers=sub_scorers,
             luna_model=luna_model,
             segment_filters=segment_filters,
             is_session=is_session,
             validation_config=validation_config,
             upload_data_in_separate_task=upload_data_in_separate_task,
-            log_metric_computing_records=log_metric_computing_records,
-            stream_metrics=stream_metrics,
             multijudge_average_boolean_metrics=multijudge_average_boolean_metrics,
-            store_metric_ids=store_metric_ids,
             trace_ids=trace_ids,
         )
 

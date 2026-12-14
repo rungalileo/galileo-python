@@ -9,6 +9,7 @@ from ..types import UNSET, Unset
 if TYPE_CHECKING:
     from ..models.extended_agent_span_record import ExtendedAgentSpanRecord
     from ..models.extended_control_span_record import ExtendedControlSpanRecord
+    from ..models.extended_http_span_record import ExtendedHttpSpanRecord
     from ..models.extended_llm_span_record import ExtendedLlmSpanRecord
     from ..models.extended_retriever_span_record import ExtendedRetrieverSpanRecord
     from ..models.extended_session_record import ExtendedSessionRecord
@@ -25,16 +26,18 @@ class LogRecordsQueryResponse:
     """
     Attributes
     ----------
+        num_records (int): number of records
         starting_token (Union[Unset, int]):  Default: 0.
         limit (Union[Unset, int]):  Default: 100.
         paginated (Union[Unset, bool]):  Default: False.
         next_starting_token (Union[None, Unset, int]):
         last_row_id (Union[None, Unset, str]):
         records (Union[Unset, list[Union['ExtendedAgentSpanRecord', 'ExtendedControlSpanRecord',
-            'ExtendedLlmSpanRecord', 'ExtendedRetrieverSpanRecord', 'ExtendedSessionRecord', 'ExtendedToolSpanRecord',
-            'ExtendedTraceRecord', 'ExtendedWorkflowSpanRecord']]]): records matching the query.
+            'ExtendedHttpSpanRecord', 'ExtendedLlmSpanRecord', 'ExtendedRetrieverSpanRecord', 'ExtendedSessionRecord',
+            'ExtendedToolSpanRecord', 'ExtendedTraceRecord', 'ExtendedWorkflowSpanRecord']]]): records matching the query.
     """
 
+    num_records: int
     starting_token: Unset | int = 0
     limit: Unset | int = 100
     paginated: Unset | bool = False
@@ -46,6 +49,7 @@ class LogRecordsQueryResponse:
             Union[
                 "ExtendedAgentSpanRecord",
                 "ExtendedControlSpanRecord",
+                "ExtendedHttpSpanRecord",
                 "ExtendedLlmSpanRecord",
                 "ExtendedRetrieverSpanRecord",
                 "ExtendedSessionRecord",
@@ -60,11 +64,14 @@ class LogRecordsQueryResponse:
     def to_dict(self) -> dict[str, Any]:
         from ..models.extended_agent_span_record import ExtendedAgentSpanRecord
         from ..models.extended_control_span_record import ExtendedControlSpanRecord
+        from ..models.extended_http_span_record import ExtendedHttpSpanRecord
         from ..models.extended_llm_span_record import ExtendedLlmSpanRecord
         from ..models.extended_retriever_span_record import ExtendedRetrieverSpanRecord
         from ..models.extended_tool_span_record import ExtendedToolSpanRecord
         from ..models.extended_trace_record import ExtendedTraceRecord
         from ..models.extended_workflow_span_record import ExtendedWorkflowSpanRecord
+
+        num_records = self.num_records
 
         starting_token = self.starting_token
 
@@ -90,7 +97,8 @@ class LogRecordsQueryResponse:
                     | ExtendedWorkflowSpanRecord
                     | ExtendedLlmSpanRecord
                     | (ExtendedToolSpanRecord | ExtendedRetrieverSpanRecord)
-                    | ExtendedControlSpanRecord,
+                    | ExtendedControlSpanRecord
+                    | ExtendedHttpSpanRecord,
                 ):
                     records_item = records_item_data.to_dict()
                 else:
@@ -100,7 +108,7 @@ class LogRecordsQueryResponse:
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
-        field_dict.update({})
+        field_dict.update({"num_records": num_records})
         if starting_token is not UNSET:
             field_dict["starting_token"] = starting_token
         if limit is not UNSET:
@@ -119,8 +127,11 @@ class LogRecordsQueryResponse:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.extended_control_span_record import ExtendedControlSpanRecord
+        from ..models.extended_http_span_record import ExtendedHttpSpanRecord
 
         d = dict(src_dict)
+        num_records = d.pop("num_records")
+
         starting_token = d.pop("starting_token", UNSET)
 
         limit = d.pop("limit", UNSET)
@@ -154,6 +165,7 @@ class LogRecordsQueryResponse:
             ) -> Union[
                 "ExtendedAgentSpanRecord",
                 "ExtendedControlSpanRecord",
+                "ExtendedHttpSpanRecord",
                 "ExtendedLlmSpanRecord",
                 "ExtendedRetrieverSpanRecord",
                 "ExtendedSessionRecord",
@@ -269,6 +281,13 @@ class LogRecordsQueryResponse:
                 try:
                     if not isinstance(data, dict):
                         raise TypeError()
+                    return ExtendedHttpSpanRecord.from_dict(data)
+
+                except:  # noqa: E722
+                    pass
+                try:
+                    if not isinstance(data, dict):
+                        raise TypeError()
                     return ExtendedSessionRecord.from_dict(data)
 
                 except:  # noqa: E722
@@ -282,6 +301,7 @@ class LogRecordsQueryResponse:
             records.append(records_item)
 
         log_records_query_response = cls(
+            num_records=num_records,
             starting_token=starting_token,
             limit=limit,
             paginated=paginated,

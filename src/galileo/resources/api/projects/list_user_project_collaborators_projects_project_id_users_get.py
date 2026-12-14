@@ -18,7 +18,7 @@ from galileo_core.helpers.api_client import ApiClient
 
 from ... import errors
 from ...models.http_validation_error import HTTPValidationError
-from ...models.list_user_collaborators_response import ListUserCollaboratorsResponse
+from ...models.list_project_user_collaborators_response import ListProjectUserCollaboratorsResponse
 from ...types import UNSET, Response, Unset
 
 
@@ -48,9 +48,9 @@ def _get_kwargs(project_id: str, *, starting_token: Unset | int = 0, limit: Unse
 
 def _parse_response(
     *, client: ApiClient, response: httpx.Response
-) -> HTTPValidationError | ListUserCollaboratorsResponse:
+) -> HTTPValidationError | ListProjectUserCollaboratorsResponse:
     if response.status_code == 200:
-        return ListUserCollaboratorsResponse.from_dict(response.json())
+        return ListProjectUserCollaboratorsResponse.from_dict(response.json())
 
     if response.status_code == 422:
         return HTTPValidationError.from_dict(response.json())
@@ -75,7 +75,7 @@ def _parse_response(
 
 def _build_response(
     *, client: ApiClient, response: httpx.Response
-) -> Response[HTTPValidationError | ListUserCollaboratorsResponse]:
+) -> Response[HTTPValidationError | ListProjectUserCollaboratorsResponse]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -86,7 +86,7 @@ def _build_response(
 
 def sync_detailed(
     project_id: str, *, client: ApiClient, starting_token: Unset | int = 0, limit: Unset | int = 100
-) -> Response[HTTPValidationError | ListUserCollaboratorsResponse]:
+) -> Response[HTTPValidationError | ListProjectUserCollaboratorsResponse]:
     """List User Project Collaborators.
 
      List the users with which the project has been shared.
@@ -103,7 +103,7 @@ def sync_detailed(
 
     Returns
     -------
-        Response[Union[HTTPValidationError, ListUserCollaboratorsResponse]]
+        Response[Union[HTTPValidationError, ListProjectUserCollaboratorsResponse]]
     """
     kwargs = _get_kwargs(project_id=project_id, starting_token=starting_token, limit=limit)
 
@@ -114,7 +114,7 @@ def sync_detailed(
 
 def sync(
     project_id: str, *, client: ApiClient, starting_token: Unset | int = 0, limit: Unset | int = 100
-) -> HTTPValidationError | ListUserCollaboratorsResponse | None:
+) -> HTTPValidationError | ListProjectUserCollaboratorsResponse | None:
     """List User Project Collaborators.
 
      List the users with which the project has been shared.
@@ -131,14 +131,14 @@ def sync(
 
     Returns
     -------
-        Union[HTTPValidationError, ListUserCollaboratorsResponse]
+        Union[HTTPValidationError, ListProjectUserCollaboratorsResponse]
     """
     return sync_detailed(project_id=project_id, client=client, starting_token=starting_token, limit=limit).parsed
 
 
 async def asyncio_detailed(
     project_id: str, *, client: ApiClient, starting_token: Unset | int = 0, limit: Unset | int = 100
-) -> Response[HTTPValidationError | ListUserCollaboratorsResponse]:
+) -> Response[HTTPValidationError | ListProjectUserCollaboratorsResponse]:
     """List User Project Collaborators.
 
      List the users with which the project has been shared.
@@ -155,7 +155,7 @@ async def asyncio_detailed(
 
     Returns
     -------
-        Response[Union[HTTPValidationError, ListUserCollaboratorsResponse]]
+        Response[Union[HTTPValidationError, ListProjectUserCollaboratorsResponse]]
     """
     kwargs = _get_kwargs(project_id=project_id, starting_token=starting_token, limit=limit)
 
@@ -166,7 +166,7 @@ async def asyncio_detailed(
 
 async def asyncio(
     project_id: str, *, client: ApiClient, starting_token: Unset | int = 0, limit: Unset | int = 100
-) -> HTTPValidationError | ListUserCollaboratorsResponse | None:
+) -> HTTPValidationError | ListProjectUserCollaboratorsResponse | None:
     """List User Project Collaborators.
 
      List the users with which the project has been shared.
@@ -183,7 +183,7 @@ async def asyncio(
 
     Returns
     -------
-        Union[HTTPValidationError, ListUserCollaboratorsResponse]
+        Union[HTTPValidationError, ListProjectUserCollaboratorsResponse]
     """
     return (
         await asyncio_detailed(project_id=project_id, client=client, starting_token=starting_token, limit=limit)

@@ -21,11 +21,13 @@ class MetricsTestingAvailableColumnsRequest:
         experiment_id (Union[None, Unset, str]): Experiment id associated with the traces.
         metrics_testing_id (Union[None, Unset, str]): Metrics testing id associated with the traces.
         output_type (Union[None, OutputTypeEnum, Unset]): Output type of the scorer. Required when metric_key is
-            REGISTERED_SCORER_VALIDATION; used to determine the data_type for validation columns.
+            REGISTERED_SCORER_VALIDATION or DECISION_SCORER_VALIDATION; used to determine the data_type for validation
+            columns.
         cot_enabled (Union[Unset, bool]): Whether the metrics testing table is using chain of thought (CoT) enabled
             scorers. If True, the columns will be generated for CoT enabled scorers. Default: False.
-        metric_key (Union[Unset, str]): The metric key to use for column generation (e.g., 'generated_scorer_validation'
-            or 'registered_scorer_validation'). Default: 'generated_scorer_validation'.
+        metric_key (Union[Unset, str]): The metric key to use for column generation (e.g.,
+            'generated_scorer_validation', 'registered_scorer_validation' or 'decision_scorer_validation'). Default:
+            'generated_scorer_validation'.
         required_scorers (Union[None, Unset, list[str]]): List of required scorer names for composite scorers. Columns
             will be generated for these scorers.
         score_type (Union[None, Unset, str]): The score type for registered scorers (e.g., 'bool', 'int', 'float',

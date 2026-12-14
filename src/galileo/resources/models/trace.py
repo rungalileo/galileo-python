@@ -12,6 +12,7 @@ if TYPE_CHECKING:
     from ..models.agent_span import AgentSpan
     from ..models.control_span import ControlSpan
     from ..models.file_content_part import FileContentPart
+    from ..models.http_span import HttpSpan
     from ..models.llm_span import LlmSpan
     from ..models.metrics import Metrics
     from ..models.retriever_span import RetrieverSpan
@@ -56,8 +57,9 @@ class Trace:
             trace)
         step_number (Union[None, Unset, int]): Topological step number of the span.
         parent_id (Union[None, Unset, str]): Galileo ID of the parent of this span
-        spans (Union[Unset, list[Union['AgentSpan', 'ControlSpan', 'LlmSpan', 'RetrieverSpan', 'ToolSpan',
+        spans (Union[Unset, list[Union['AgentSpan', 'ControlSpan', 'HttpSpan', 'LlmSpan', 'RetrieverSpan', 'ToolSpan',
             'WorkflowSpan']]]): Child spans.
+        dataset_generated_output (Union[None, Unset, str]): Generated output from the dataset associated with this trace.
     """
 
     type_: Literal["trace"] | Unset = "trace"
@@ -80,13 +82,16 @@ class Trace:
     trace_id: None | Unset | str = UNSET
     step_number: None | Unset | int = UNSET
     parent_id: None | Unset | str = UNSET
-    spans: Unset | list[Union["AgentSpan", "ControlSpan", "LlmSpan", "RetrieverSpan", "ToolSpan", "WorkflowSpan"]] = (
-        UNSET
-    )
+    spans: (
+        Unset
+        | list[Union["AgentSpan", "ControlSpan", "HttpSpan", "LlmSpan", "RetrieverSpan", "ToolSpan", "WorkflowSpan"]]
+    ) = UNSET
+    dataset_generated_output: None | Unset | str = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.agent_span import AgentSpan
+        from ..models.control_span import ControlSpan
         from ..models.llm_span import LlmSpan
         from ..models.retriever_span import RetrieverSpan
         from ..models.text_content_part import TextContentPart
@@ -217,12 +222,20 @@ class Trace:
             spans = []
             for spans_item_data in self.spans:
                 spans_item: dict[str, Any]
-                if isinstance(spans_item_data, AgentSpan | WorkflowSpan | LlmSpan | RetrieverSpan | ToolSpan):
+                if isinstance(
+                    spans_item_data, AgentSpan | WorkflowSpan | LlmSpan | RetrieverSpan | (ToolSpan | ControlSpan)
+                ):
                     spans_item = spans_item_data.to_dict()
                 else:
                     spans_item = spans_item_data.to_dict()
 
                 spans.append(spans_item)
+
+        dataset_generated_output: None | Unset | str
+        if isinstance(self.dataset_generated_output, Unset):
+            dataset_generated_output = UNSET
+        else:
+            dataset_generated_output = self.dataset_generated_output
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
@@ -269,6 +282,8 @@ class Trace:
             field_dict["parent_id"] = parent_id
         if spans is not UNSET:
             field_dict["spans"] = spans
+        if dataset_generated_output is not UNSET:
+            field_dict["dataset_generated_output"] = dataset_generated_output
 
         return field_dict
 
@@ -277,6 +292,7 @@ class Trace:
         from ..models.agent_span import AgentSpan
         from ..models.control_span import ControlSpan
         from ..models.file_content_part import FileContentPart
+        from ..models.http_span import HttpSpan
         from ..models.llm_span import LlmSpan
         from ..models.metrics import Metrics
         from ..models.retriever_span import RetrieverSpan
@@ -543,7 +559,7 @@ class Trace:
 
             def _parse_spans_item(
                 data: object,
-            ) -> Union["AgentSpan", "ControlSpan", "LlmSpan", "RetrieverSpan", "ToolSpan", "WorkflowSpan"]:
+            ) -> Union["AgentSpan", "ControlSpan", "HttpSpan", "LlmSpan", "RetrieverSpan", "ToolSpan", "WorkflowSpan"]:
                 try:
                     if not isinstance(data, dict):
                         raise TypeError()
@@ -579,13 +595,29 @@ class Trace:
 
                 except:  # noqa: E722
                     pass
+                try:
+                    if not isinstance(data, dict):
+                        raise TypeError()
+                    return ControlSpan.from_dict(data)
+
+                except:  # noqa: E722
+                    pass
                 if not isinstance(data, dict):
                     raise TypeError()
-                return ControlSpan.from_dict(data)
+                return HttpSpan.from_dict(data)
 
             spans_item = _parse_spans_item(spans_item_data)
 
             spans.append(spans_item)
+
+        def _parse_dataset_generated_output(data: object) -> None | Unset | str:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | Unset | str, data)
+
+        dataset_generated_output = _parse_dataset_generated_output(d.pop("dataset_generated_output", UNSET))
 
         trace = cls(
             type_=type_,
@@ -609,6 +641,7 @@ class Trace:
             step_number=step_number,
             parent_id=parent_id,
             spans=spans,
+            dataset_generated_output=dataset_generated_output,
         )
 
         trace.additional_properties = d

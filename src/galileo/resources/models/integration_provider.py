@@ -8,11 +8,11 @@ class IntegrationProvider(str, Enum):
     AZURE = "azure"
     CUSTOM = "custom"
     DATABRICKS = "databricks"
+    LUNA = "luna"
     MISTRAL = "mistral"
     NVIDIA = "nvidia"
     OPENAI = "openai"
     TYPESAFE = "typesafe"
-    VEGAS_GATEWAY = "vegas_gateway"
     VERTEX_AI = "vertex_ai"
     WRITER = "writer"
 

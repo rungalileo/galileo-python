@@ -17,7 +17,8 @@ if TYPE_CHECKING:
     from ..models.metric_color_picker_categorical import MetricColorPickerCategorical
     from ..models.metric_color_picker_multi_label import MetricColorPickerMultiLabel
     from ..models.metric_color_picker_numeric import MetricColorPickerNumeric
-    from ..models.scorer_defaults import ScorerDefaults
+    from ..models.scorer_defaults_request import ScorerDefaultsRequest
+    from ..models.scorer_invocation_config import ScorerInvocationConfig
 
 
 T = TypeVar("T", bound="CreateScorerRequest")
@@ -32,9 +33,10 @@ class CreateScorerRequest:
         scorer_type (ScorerTypes):
         id (Union[None, Unset, str]):
         label (Union[None, Unset, str]):
-        description (Union[Unset, str]):  Default: ''.
+        description (Union[None, Unset, str]):  Default: ''.
         tags (Union[Unset, list[str]]):
-        defaults (Union['ScorerDefaults', None, Unset]):
+        defaults (Union['ScorerDefaultsRequest', None, Unset]):
+        invocation (Union['ScorerInvocationConfig', None, Unset]):
         deprecated (Union[None, Unset, bool]):
         model_type (Union[ModelType, None, Unset]):
         ground_truth (Union[None, Unset, bool]):
@@ -57,9 +59,10 @@ class CreateScorerRequest:
     scorer_type: ScorerTypes
     id: None | Unset | str = UNSET
     label: None | Unset | str = UNSET
-    description: Unset | str = ""
+    description: None | Unset | str = ""
     tags: Unset | list[str] = UNSET
-    defaults: Union["ScorerDefaults", None, Unset] = UNSET
+    defaults: Union["ScorerDefaultsRequest", None, Unset] = UNSET
+    invocation: Union["ScorerInvocationConfig", None, Unset] = UNSET
     deprecated: None | Unset | bool = UNSET
     model_type: ModelType | None | Unset = UNSET
     ground_truth: None | Unset | bool = UNSET
@@ -89,7 +92,8 @@ class CreateScorerRequest:
         from ..models.metric_color_picker_categorical import MetricColorPickerCategorical
         from ..models.metric_color_picker_multi_label import MetricColorPickerMultiLabel
         from ..models.metric_color_picker_numeric import MetricColorPickerNumeric
-        from ..models.scorer_defaults import ScorerDefaults
+        from ..models.scorer_defaults_request import ScorerDefaultsRequest
+        from ..models.scorer_invocation_config import ScorerInvocationConfig
 
         name = self.name
 
@@ -101,7 +105,8 @@ class CreateScorerRequest:
         label: None | Unset | str
         label = UNSET if isinstance(self.label, Unset) else self.label
 
-        description = self.description
+        description: None | Unset | str
+        description = UNSET if isinstance(self.description, Unset) else self.description
 
         tags: Unset | list[str] = UNSET
         if not isinstance(self.tags, Unset):
@@ -110,10 +115,18 @@ class CreateScorerRequest:
         defaults: None | Unset | dict[str, Any]
         if isinstance(self.defaults, Unset):
             defaults = UNSET
-        elif isinstance(self.defaults, ScorerDefaults):
+        elif isinstance(self.defaults, ScorerDefaultsRequest):
             defaults = self.defaults.to_dict()
         else:
             defaults = self.defaults
+
+        invocation: None | Unset | dict[str, Any]
+        if isinstance(self.invocation, Unset):
+            invocation = UNSET
+        elif isinstance(self.invocation, ScorerInvocationConfig):
+            invocation = self.invocation.to_dict()
+        else:
+            invocation = self.invocation
 
         deprecated: None | Unset | bool
         deprecated = UNSET if isinstance(self.deprecated, Unset) else self.deprecated
@@ -232,6 +245,8 @@ class CreateScorerRequest:
             field_dict["tags"] = tags
         if defaults is not UNSET:
             field_dict["defaults"] = defaults
+        if invocation is not UNSET:
+            field_dict["invocation"] = invocation
         if deprecated is not UNSET:
             field_dict["deprecated"] = deprecated
         if model_type is not UNSET:
@@ -271,7 +286,8 @@ class CreateScorerRequest:
         from ..models.metric_color_picker_categorical import MetricColorPickerCategorical
         from ..models.metric_color_picker_multi_label import MetricColorPickerMultiLabel
         from ..models.metric_color_picker_numeric import MetricColorPickerNumeric
-        from ..models.scorer_defaults import ScorerDefaults
+        from ..models.scorer_defaults_request import ScorerDefaultsRequest
+        from ..models.scorer_invocation_config import ScorerInvocationConfig
 
         d = dict(src_dict)
         name = d.pop("name")
@@ -296,11 +312,18 @@ class CreateScorerRequest:
 
         label = _parse_label(d.pop("label", UNSET))
 
-        description = d.pop("description", UNSET)
+        def _parse_description(data: object) -> None | Unset | str:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | Unset | str, data)
+
+        description = _parse_description(d.pop("description", UNSET))
 
         tags = cast(list[str], d.pop("tags", UNSET))
 
-        def _parse_defaults(data: object) -> Union["ScorerDefaults", None, Unset]:
+        def _parse_defaults(data: object) -> Union["ScorerDefaultsRequest", None, Unset]:
             if data is None:
                 return data
             if isinstance(data, Unset):
@@ -308,13 +331,29 @@ class CreateScorerRequest:
             try:
                 if not isinstance(data, dict):
                     raise TypeError()
-                return ScorerDefaults.from_dict(data)
+                return ScorerDefaultsRequest.from_dict(data)
 
             except:  # noqa: E722
                 pass
-            return cast(Union["ScorerDefaults", None, Unset], data)
+            return cast(Union["ScorerDefaultsRequest", None, Unset], data)
 
         defaults = _parse_defaults(d.pop("defaults", UNSET))
+
+        def _parse_invocation(data: object) -> Union["ScorerInvocationConfig", None, Unset]:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                return ScorerInvocationConfig.from_dict(data)
+
+            except:  # noqa: E722
+                pass
+            return cast(Union["ScorerInvocationConfig", None, Unset], data)
+
+        invocation = _parse_invocation(d.pop("invocation", UNSET))
 
         def _parse_deprecated(data: object) -> None | Unset | bool:
             if data is None:
@@ -561,6 +600,7 @@ class CreateScorerRequest:
             description=description,
             tags=tags,
             defaults=defaults,
+            invocation=invocation,
             deprecated=deprecated,
             model_type=model_type,
             ground_truth=ground_truth,

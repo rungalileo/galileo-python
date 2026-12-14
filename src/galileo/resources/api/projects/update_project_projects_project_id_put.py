@@ -83,6 +83,8 @@ def sync_detailed(
 ) -> Response[HTTPValidationError | ProjectUpdateResponse]:
     """Update Project.
 
+     Rename a project while rejecting unsupported project field updates.
+
     Args:
         project_id (str):
         body (ProjectUpdate):
@@ -108,6 +110,8 @@ def sync(
 ) -> HTTPValidationError | ProjectUpdateResponse | None:
     """Update Project.
 
+     Rename a project while rejecting unsupported project field updates.
+
     Args:
         project_id (str):
         body (ProjectUpdate):
@@ -128,6 +132,8 @@ async def asyncio_detailed(
     project_id: str, *, client: ApiClient, body: ProjectUpdate
 ) -> Response[HTTPValidationError | ProjectUpdateResponse]:
     """Update Project.
+
+     Rename a project while rejecting unsupported project field updates.
 
     Args:
         project_id (str):
@@ -153,6 +159,8 @@ async def asyncio(
     project_id: str, *, client: ApiClient, body: ProjectUpdate
 ) -> HTTPValidationError | ProjectUpdateResponse | None:
     """Update Project.
+
+     Rename a project while rejecting unsupported project field updates.
 
     Args:
         project_id (str):

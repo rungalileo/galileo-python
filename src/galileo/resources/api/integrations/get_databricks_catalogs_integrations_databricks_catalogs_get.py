@@ -69,6 +69,15 @@ def _build_response(*, client: ApiClient, response: httpx.Response) -> Response[
 def sync_detailed(*, client: ApiClient) -> Response[list[str]]:
     """Get Databricks Catalogs.
 
+     List the catalogs reachable through the caller's Databricks integration.
+
+    Args:
+        databricks: Databricks service resolved from the URL, credentials already validated.
+
+    Returns
+    -------
+        The catalog names.
+
     Raises
     ------
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -88,6 +97,15 @@ def sync_detailed(*, client: ApiClient) -> Response[list[str]]:
 def sync(*, client: ApiClient) -> list[str] | None:
     """Get Databricks Catalogs.
 
+     List the catalogs reachable through the caller's Databricks integration.
+
+    Args:
+        databricks: Databricks service resolved from the URL, credentials already validated.
+
+    Returns
+    -------
+        The catalog names.
+
     Raises
     ------
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -102,6 +120,15 @@ def sync(*, client: ApiClient) -> list[str] | None:
 
 async def asyncio_detailed(*, client: ApiClient) -> Response[list[str]]:
     """Get Databricks Catalogs.
+
+     List the catalogs reachable through the caller's Databricks integration.
+
+    Args:
+        databricks: Databricks service resolved from the URL, credentials already validated.
+
+    Returns
+    -------
+        The catalog names.
 
     Raises
     ------
@@ -121,6 +148,15 @@ async def asyncio_detailed(*, client: ApiClient) -> Response[list[str]]:
 
 async def asyncio(*, client: ApiClient) -> list[str] | None:
     """Get Databricks Catalogs.
+
+     List the catalogs reachable through the caller's Databricks integration.
+
+    Args:
+        databricks: Databricks service resolved from the URL, credentials already validated.
+
+    Returns
+    -------
+        The catalog names.
 
     Raises
     ------

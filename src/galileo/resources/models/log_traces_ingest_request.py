@@ -28,8 +28,11 @@ class LogTracesIngestRequest:
         client_version (Union[None, Unset, str]):
         reliable (Union[Unset, bool]): Whether or not to use reliable logging.  If set to False, the method will respond
             immediately before verifying that the traces have been successfully ingested, and no error message will be
-            returned if ingestion fails.  If set to True, the method will wait for the traces to be successfully ingested or
-            return an error message if there is an ingestion failure. Default: True.
+            returned if ingestion fails.  If set to True, the method will wait for the traces to be durably accepted or
+            return an error message if there is an ingestion failure. On the streaming write path (kafka_metrics_pipeline)
+            accepted means acknowledged by Kafka; the records become readable after the data-writer flush, about
+            GALILEO_STREAMING_EXPECTED_LAG_SECONDS (default 2.5 s) later, so a read issued immediately after the response
+            can miss them. Default: True.
         session_id (Union[None, Unset, str]): Session id associated with the traces.
         session_external_id (Union[None, Unset, str]): External id of the session (e.g., OTEL session.id from span
             attributes).

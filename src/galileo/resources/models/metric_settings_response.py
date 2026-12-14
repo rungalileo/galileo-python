@@ -7,7 +7,7 @@ from attrs import field as _attrs_field
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
-    from ..models.scorer_config import ScorerConfig
+    from ..models.runtime_scorer_config import RuntimeScorerConfig
     from ..models.segment_filter import SegmentFilter
 
 
@@ -19,12 +19,17 @@ class MetricSettingsResponse:
     """
     Attributes
     ----------
-        scorers (list['ScorerConfig']):
+        scorers (list['RuntimeScorerConfig']):
+        expected_settings_revision (Union[None, Unset, str]): Revision read before replacing settings. A stale revision
+            returns 409.
         segment_filters (Union[None, Unset, list['SegmentFilter']]): List of segment filters to apply to the run.
+        settings_revision (Union[None, Unset, str]): Revision of the persisted evaluator settings.
     """
 
-    scorers: list["ScorerConfig"]
+    scorers: list["RuntimeScorerConfig"]
+    expected_settings_revision: None | Unset | str = UNSET
     segment_filters: None | Unset | list["SegmentFilter"] = UNSET
+    settings_revision: None | Unset | str = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -32,6 +37,12 @@ class MetricSettingsResponse:
         for scorers_item_data in self.scorers:
             scorers_item = scorers_item_data.to_dict()
             scorers.append(scorers_item)
+
+        expected_settings_revision: None | Unset | str
+        if isinstance(self.expected_settings_revision, Unset):
+            expected_settings_revision = UNSET
+        else:
+            expected_settings_revision = self.expected_settings_revision
 
         segment_filters: None | Unset | list[dict[str, Any]]
         if isinstance(self.segment_filters, Unset):
@@ -45,26 +56,42 @@ class MetricSettingsResponse:
         else:
             segment_filters = self.segment_filters
 
+        settings_revision: None | Unset | str
+        settings_revision = UNSET if isinstance(self.settings_revision, Unset) else self.settings_revision
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update({"scorers": scorers})
+        if expected_settings_revision is not UNSET:
+            field_dict["expected_settings_revision"] = expected_settings_revision
         if segment_filters is not UNSET:
             field_dict["segment_filters"] = segment_filters
+        if settings_revision is not UNSET:
+            field_dict["settings_revision"] = settings_revision
 
         return field_dict
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.scorer_config import ScorerConfig
+        from ..models.runtime_scorer_config import RuntimeScorerConfig
         from ..models.segment_filter import SegmentFilter
 
         d = dict(src_dict)
         scorers = []
         _scorers = d.pop("scorers")
         for scorers_item_data in _scorers:
-            scorers_item = ScorerConfig.from_dict(scorers_item_data)
+            scorers_item = RuntimeScorerConfig.from_dict(scorers_item_data)
 
             scorers.append(scorers_item)
+
+        def _parse_expected_settings_revision(data: object) -> None | Unset | str:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | Unset | str, data)
+
+        expected_settings_revision = _parse_expected_settings_revision(d.pop("expected_settings_revision", UNSET))
 
         def _parse_segment_filters(data: object) -> None | Unset | list["SegmentFilter"]:
             if data is None:
@@ -88,7 +115,21 @@ class MetricSettingsResponse:
 
         segment_filters = _parse_segment_filters(d.pop("segment_filters", UNSET))
 
-        metric_settings_response = cls(scorers=scorers, segment_filters=segment_filters)
+        def _parse_settings_revision(data: object) -> None | Unset | str:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | Unset | str, data)
+
+        settings_revision = _parse_settings_revision(d.pop("settings_revision", UNSET))
+
+        metric_settings_response = cls(
+            scorers=scorers,
+            expected_settings_revision=expected_settings_revision,
+            segment_filters=segment_filters,
+            settings_revision=settings_revision,
+        )
 
         metric_settings_response.additional_properties = d
         return metric_settings_response

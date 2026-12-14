@@ -99,7 +99,7 @@ def sync_detailed(
 ) -> Response[DatasetDB | HTTPValidationError]:
     """Create Dataset.
 
-     Creates a standalone dataset.
+     Create a dataset with an optional project link.
 
     Args:
         format_ (Union[Unset, DatasetFormat]):
@@ -131,7 +131,7 @@ def sync(
 ) -> DatasetDB | HTTPValidationError | None:
     """Create Dataset.
 
-     Creates a standalone dataset.
+     Create a dataset with an optional project link.
 
     Args:
         format_ (Union[Unset, DatasetFormat]):
@@ -159,7 +159,7 @@ async def asyncio_detailed(
 ) -> Response[DatasetDB | HTTPValidationError]:
     """Create Dataset.
 
-     Creates a standalone dataset.
+     Create a dataset with an optional project link.
 
     Args:
         format_ (Union[Unset, DatasetFormat]):
@@ -191,7 +191,7 @@ async def asyncio(
 ) -> DatasetDB | HTTPValidationError | None:
     """Create Dataset.
 
-     Creates a standalone dataset.
+     Create a dataset with an optional project link.
 
     Args:
         format_ (Union[Unset, DatasetFormat]):

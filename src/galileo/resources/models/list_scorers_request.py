@@ -12,6 +12,7 @@ if TYPE_CHECKING:
     from ..models.scorer_enabled_in_playground_sort import ScorerEnabledInPlaygroundSort
     from ..models.scorer_enabled_in_run_sort import ScorerEnabledInRunSort
     from ..models.scorer_exclude_multimodal_scorers_filter import ScorerExcludeMultimodalScorersFilter
+    from ..models.scorer_exclude_non_o11y_slm_scorers_filter import ScorerExcludeNonO11YSlmScorersFilter
     from ..models.scorer_exclude_slm_scorers_filter import ScorerExcludeSlmScorersFilter
     from ..models.scorer_id_filter import ScorerIDFilter
     from ..models.scorer_is_global_filter import ScorerIsGlobalFilter
@@ -37,10 +38,10 @@ class ListScorersRequest:
     Attributes
     ----------
         filters (Union[Unset, list[Union['ScorerCreatedAtFilter', 'ScorerCreatorFilter',
-            'ScorerExcludeMultimodalScorersFilter', 'ScorerExcludeSlmScorersFilter', 'ScorerIDFilter',
-            'ScorerIsGlobalFilter', 'ScorerLabelFilter', 'ScorerModelTypeFilter', 'ScorerMultimodalCapabilitiesFilter',
-            'ScorerNameFilter', 'ScorerScopeProjectsFilter', 'ScorerScoreableNodeTypesFilter', 'ScorerTagsFilter',
-            'ScorerTypeFilter', 'ScorerUpdatedAtFilter']]]):
+            'ScorerExcludeMultimodalScorersFilter', 'ScorerExcludeNonO11YSlmScorersFilter', 'ScorerExcludeSlmScorersFilter',
+            'ScorerIDFilter', 'ScorerIsGlobalFilter', 'ScorerLabelFilter', 'ScorerModelTypeFilter',
+            'ScorerMultimodalCapabilitiesFilter', 'ScorerNameFilter', 'ScorerScopeProjectsFilter',
+            'ScorerScoreableNodeTypesFilter', 'ScorerTagsFilter', 'ScorerTypeFilter', 'ScorerUpdatedAtFilter']]]):
         sort (Union['ScorerEnabledInPlaygroundSort', 'ScorerEnabledInRunSort', 'ScorerNameSort', 'ScorerUpdatedAtSort',
             None, Unset]):
     """
@@ -52,6 +53,7 @@ class ListScorersRequest:
                 "ScorerCreatedAtFilter",
                 "ScorerCreatorFilter",
                 "ScorerExcludeMultimodalScorersFilter",
+                "ScorerExcludeNonO11YSlmScorersFilter",
                 "ScorerExcludeSlmScorersFilter",
                 "ScorerIDFilter",
                 "ScorerIsGlobalFilter",
@@ -78,6 +80,7 @@ class ListScorersRequest:
         from ..models.scorer_enabled_in_playground_sort import ScorerEnabledInPlaygroundSort
         from ..models.scorer_enabled_in_run_sort import ScorerEnabledInRunSort
         from ..models.scorer_exclude_multimodal_scorers_filter import ScorerExcludeMultimodalScorersFilter
+        from ..models.scorer_exclude_non_o11y_slm_scorers_filter import ScorerExcludeNonO11YSlmScorersFilter
         from ..models.scorer_exclude_slm_scorers_filter import ScorerExcludeSlmScorersFilter
         from ..models.scorer_id_filter import ScorerIDFilter
         from ..models.scorer_is_global_filter import ScorerIsGlobalFilter
@@ -103,16 +106,17 @@ class ListScorersRequest:
                     | ScorerTypeFilter
                     | ScorerModelTypeFilter
                     | ScorerExcludeSlmScorersFilter
-                    | (ScorerExcludeMultimodalScorersFilter | ScorerTagsFilter)
+                    | (ScorerExcludeNonO11YSlmScorersFilter | ScorerExcludeMultimodalScorersFilter)
+                    | ScorerTagsFilter
                     | ScorerCreatorFilter
-                    | ScorerCreatedAtFilter
                     | (
-                        ScorerUpdatedAtFilter
+                        ScorerCreatedAtFilter
+                        | ScorerUpdatedAtFilter
                         | ScorerLabelFilter
                         | ScorerScoreableNodeTypesFilter
-                        | ScorerMultimodalCapabilitiesFilter
                     )
-                    | (ScorerIDFilter | ScorerIsGlobalFilter),
+                    | (ScorerMultimodalCapabilitiesFilter | ScorerIDFilter)
+                    | ScorerIsGlobalFilter,
                 ):
                     filters_item = filters_item_data.to_dict()
                 else:
@@ -147,6 +151,7 @@ class ListScorersRequest:
         from ..models.scorer_enabled_in_playground_sort import ScorerEnabledInPlaygroundSort
         from ..models.scorer_enabled_in_run_sort import ScorerEnabledInRunSort
         from ..models.scorer_exclude_multimodal_scorers_filter import ScorerExcludeMultimodalScorersFilter
+        from ..models.scorer_exclude_non_o11y_slm_scorers_filter import ScorerExcludeNonO11YSlmScorersFilter
         from ..models.scorer_exclude_slm_scorers_filter import ScorerExcludeSlmScorersFilter
         from ..models.scorer_id_filter import ScorerIDFilter
         from ..models.scorer_is_global_filter import ScorerIsGlobalFilter
@@ -173,6 +178,7 @@ class ListScorersRequest:
                 "ScorerCreatedAtFilter",
                 "ScorerCreatorFilter",
                 "ScorerExcludeMultimodalScorersFilter",
+                "ScorerExcludeNonO11YSlmScorersFilter",
                 "ScorerExcludeSlmScorersFilter",
                 "ScorerIDFilter",
                 "ScorerIsGlobalFilter",
@@ -211,6 +217,13 @@ class ListScorersRequest:
                     if not isinstance(data, dict):
                         raise TypeError()
                     return ScorerExcludeSlmScorersFilter.from_dict(data)
+
+                except:  # noqa: E722
+                    pass
+                try:
+                    if not isinstance(data, dict):
+                        raise TypeError()
+                    return ScorerExcludeNonO11YSlmScorersFilter.from_dict(data)
 
                 except:  # noqa: E722
                     pass

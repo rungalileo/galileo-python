@@ -9,7 +9,7 @@ from ..types import UNSET, Unset
 if TYPE_CHECKING:
     from ..models.experiment_dataset_request import ExperimentDatasetRequest
     from ..models.prompt_run_settings import PromptRunSettings
-    from ..models.scorer_config import ScorerConfig
+    from ..models.runtime_scorer_config import RuntimeScorerConfig
 
 
 T = TypeVar("T", bound="ExperimentCreateRequest")
@@ -27,7 +27,7 @@ class ExperimentCreateRequest:
         dataset (Union['ExperimentDatasetRequest', None, Unset]):
         playground_prompt_id (Union[None, Unset, str]):
         prompt_settings (Union['PromptRunSettings', None, Unset]):
-        scorers (Union[Unset, list['ScorerConfig']]):
+        scorers (Union[Unset, list['RuntimeScorerConfig']]):
         trigger (Union[Unset, bool]):  Default: False.
         experiment_group_id (Union[None, Unset, str]):
         experiment_group_name (Union[None, Unset, str]):
@@ -40,7 +40,7 @@ class ExperimentCreateRequest:
     dataset: Union["ExperimentDatasetRequest", None, Unset] = UNSET
     playground_prompt_id: None | Unset | str = UNSET
     prompt_settings: Union["PromptRunSettings", None, Unset] = UNSET
-    scorers: Unset | list["ScorerConfig"] = UNSET
+    scorers: Unset | list["RuntimeScorerConfig"] = UNSET
     trigger: Unset | bool = False
     experiment_group_id: None | Unset | str = UNSET
     experiment_group_name: None | Unset | str = UNSET
@@ -128,7 +128,7 @@ class ExperimentCreateRequest:
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.experiment_dataset_request import ExperimentDatasetRequest
         from ..models.prompt_run_settings import PromptRunSettings
-        from ..models.scorer_config import ScorerConfig
+        from ..models.runtime_scorer_config import RuntimeScorerConfig
 
         d = dict(src_dict)
         name = d.pop("name")
@@ -209,7 +209,7 @@ class ExperimentCreateRequest:
         scorers = []
         _scorers = d.pop("scorers", UNSET)
         for scorers_item_data in _scorers or []:
-            scorers_item = ScorerConfig.from_dict(scorers_item_data)
+            scorers_item = RuntimeScorerConfig.from_dict(scorers_item_data)
 
             scorers.append(scorers_item)
 

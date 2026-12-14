@@ -84,6 +84,17 @@ def sync_detailed(
 ) -> Response[BaseScorerVersionResponse | HTTPValidationError]:
     """Create Luna Scorer Version.
 
+     Create a new custom Luna scorer version for the given scorer.
+
+    Args:
+        create_luna_scorer_version_request: LoRA/fine-tuning parameters for the new version.
+        scorer: The Luna scorer to create a new version for.
+        ctx: Async request context with the authenticated user and read session.
+
+    Returns
+    -------
+        The newly created scorer version.
+
     Args:
         scorer_id (str):
         body (CreateCustomLunaScorerVersionRequest):
@@ -109,6 +120,17 @@ def sync(
 ) -> BaseScorerVersionResponse | HTTPValidationError | None:
     """Create Luna Scorer Version.
 
+     Create a new custom Luna scorer version for the given scorer.
+
+    Args:
+        create_luna_scorer_version_request: LoRA/fine-tuning parameters for the new version.
+        scorer: The Luna scorer to create a new version for.
+        ctx: Async request context with the authenticated user and read session.
+
+    Returns
+    -------
+        The newly created scorer version.
+
     Args:
         scorer_id (str):
         body (CreateCustomLunaScorerVersionRequest):
@@ -129,6 +151,17 @@ async def asyncio_detailed(
     scorer_id: str, *, client: ApiClient, body: CreateCustomLunaScorerVersionRequest
 ) -> Response[BaseScorerVersionResponse | HTTPValidationError]:
     """Create Luna Scorer Version.
+
+     Create a new custom Luna scorer version for the given scorer.
+
+    Args:
+        create_luna_scorer_version_request: LoRA/fine-tuning parameters for the new version.
+        scorer: The Luna scorer to create a new version for.
+        ctx: Async request context with the authenticated user and read session.
+
+    Returns
+    -------
+        The newly created scorer version.
 
     Args:
         scorer_id (str):
@@ -154,6 +187,17 @@ async def asyncio(
     scorer_id: str, *, client: ApiClient, body: CreateCustomLunaScorerVersionRequest
 ) -> BaseScorerVersionResponse | HTTPValidationError | None:
     """Create Luna Scorer Version.
+
+     Create a new custom Luna scorer version for the given scorer.
+
+    Args:
+        create_luna_scorer_version_request: LoRA/fine-tuning parameters for the new version.
+        scorer: The Luna scorer to create a new version for.
+        ctx: Async request context with the authenticated user and read session.
+
+    Returns
+    -------
+        The newly created scorer version.
 
     Args:
         scorer_id (str):

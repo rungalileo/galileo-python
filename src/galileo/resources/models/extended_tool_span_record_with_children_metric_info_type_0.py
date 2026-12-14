@@ -11,8 +11,8 @@ if TYPE_CHECKING:
     from ..models.metric_not_applicable import MetricNotApplicable
     from ..models.metric_not_computed import MetricNotComputed
     from ..models.metric_pending import MetricPending
-    from ..models.metric_roll_up import MetricRollUp
-    from ..models.metric_success import MetricSuccess
+    from ..models.metric_roll_up_input import MetricRollUpInput
+    from ..models.metric_success_input import MetricSuccessInput
 
 
 T = TypeVar("T", bound="ExtendedToolSpanRecordWithChildrenMetricInfoType0")
@@ -31,8 +31,8 @@ class ExtendedToolSpanRecordWithChildrenMetricInfoType0:
             "MetricNotApplicable",
             "MetricNotComputed",
             "MetricPending",
-            "MetricRollUp",
-            "MetricSuccess",
+            "MetricRollUpInput",
+            "MetricSuccessInput",
         ],
     ] = _attrs_field(init=False, factory=dict)
 
@@ -43,7 +43,7 @@ class ExtendedToolSpanRecordWithChildrenMetricInfoType0:
         from ..models.metric_not_applicable import MetricNotApplicable
         from ..models.metric_not_computed import MetricNotComputed
         from ..models.metric_pending import MetricPending
-        from ..models.metric_success import MetricSuccess
+        from ..models.metric_success_input import MetricSuccessInput
 
         field_dict: dict[str, Any] = {}
         for prop_name, prop in self.additional_properties.items():
@@ -53,7 +53,7 @@ class ExtendedToolSpanRecordWithChildrenMetricInfoType0:
                 | MetricPending
                 | MetricComputing
                 | MetricNotApplicable
-                | (MetricSuccess | MetricError)
+                | (MetricSuccessInput | MetricError)
                 | MetricFailed,
             ):
                 field_dict[prop_name] = prop.to_dict()
@@ -70,8 +70,8 @@ class ExtendedToolSpanRecordWithChildrenMetricInfoType0:
         from ..models.metric_not_applicable import MetricNotApplicable
         from ..models.metric_not_computed import MetricNotComputed
         from ..models.metric_pending import MetricPending
-        from ..models.metric_roll_up import MetricRollUp
-        from ..models.metric_success import MetricSuccess
+        from ..models.metric_roll_up_input import MetricRollUpInput
+        from ..models.metric_success_input import MetricSuccessInput
 
         d = dict(src_dict)
         extended_tool_span_record_with_children_metric_info_type_0 = cls()
@@ -88,8 +88,8 @@ class ExtendedToolSpanRecordWithChildrenMetricInfoType0:
                 "MetricNotApplicable",
                 "MetricNotComputed",
                 "MetricPending",
-                "MetricRollUp",
-                "MetricSuccess",
+                "MetricRollUpInput",
+                "MetricSuccessInput",
             ]:
                 try:
                     if not isinstance(data, dict):
@@ -122,7 +122,7 @@ class ExtendedToolSpanRecordWithChildrenMetricInfoType0:
                 try:
                     if not isinstance(data, dict):
                         raise TypeError()
-                    return MetricSuccess.from_dict(data)
+                    return MetricSuccessInput.from_dict(data)
 
                 except:  # noqa: E722
                     pass
@@ -142,7 +142,7 @@ class ExtendedToolSpanRecordWithChildrenMetricInfoType0:
                     pass
                 if not isinstance(data, dict):
                     raise TypeError()
-                return MetricRollUp.from_dict(data)
+                return MetricRollUpInput.from_dict(data)
 
             additional_property = _parse_additional_property(prop_dict)
 
@@ -164,8 +164,8 @@ class ExtendedToolSpanRecordWithChildrenMetricInfoType0:
         "MetricNotApplicable",
         "MetricNotComputed",
         "MetricPending",
-        "MetricRollUp",
-        "MetricSuccess",
+        "MetricRollUpInput",
+        "MetricSuccessInput",
     ]:
         return self.additional_properties[key]
 
@@ -179,8 +179,8 @@ class ExtendedToolSpanRecordWithChildrenMetricInfoType0:
             "MetricNotApplicable",
             "MetricNotComputed",
             "MetricPending",
-            "MetricRollUp",
-            "MetricSuccess",
+            "MetricRollUpInput",
+            "MetricSuccessInput",
         ],
     ) -> None:
         self.additional_properties[key] = value
