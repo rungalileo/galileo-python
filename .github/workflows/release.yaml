@@ -18,6 +18,18 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.GALILEO_AUTOMATION_GITHUB_TOKEN }}
 
+      - name: Verify dispatch commit is current
+        shell: bash
+        run: |
+          if ! main_sha="$(git ls-remote --exit-code origin refs/heads/main | cut -f1)"; then
+            echo "::error::Could not read the current main commit from origin."
+            exit 1
+          fi
+          if [[ "$GITHUB_SHA" != "$main_sha" ]]; then
+            echo "::error::main advanced after dispatch. Re-dispatch this release from main."
+            exit 1
+          fi
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
