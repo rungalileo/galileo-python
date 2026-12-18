@@ -435,6 +435,8 @@ SDK converts all metadata values to strings. API behavior varies:
 
 ## Release Process
 
+Dispatch the package release workflow from `main` and wait for a reviewer to approve the `release` environment. PyPI Trusted Publishing must bind the package to its workflow and the `release` environment.
+
 Releases use python-semantic-release with conventional commits:
 
 ```bash

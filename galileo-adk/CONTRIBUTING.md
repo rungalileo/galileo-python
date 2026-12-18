@@ -169,9 +169,8 @@ When both `galileo` and `galileo-adk` have changes:
 Releases are triggered via GitHub Actions:
 
 1. Go to **Actions** > **Release galileo-adk**
-2. Click **Run workflow**
-3. Either leave version empty for automatic semantic versioning, or specify a version (e.g., `1.0.0`, `1.1.0-beta.1`)
-4. Click **Run workflow**
+2. Select `main` and click **Run workflow**
+3. Wait for a reviewer to approve the `release` environment. Semantic release calculates the version from the commit history.
 
 ## Pull Request Guidelines
 
