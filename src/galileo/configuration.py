@@ -97,7 +97,7 @@ _CONFIGURATION_KEYS = [
         name="default_scorer_model",
         env_var="GALILEO_DEFAULT_SCORER_MODEL",
         description="Default model for LLM-based scorers/metrics",
-        default="gpt-4.1-mini",
+        default="gpt-5.4-mini",
     ),
     ConfigKey(
         name="default_scorer_judges",
