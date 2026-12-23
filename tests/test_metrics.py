@@ -108,7 +108,7 @@ class TestMetrics:
         assert scorer_request.scorer_type == ScorerTypes.LLM
         assert scorer_request.description == ""
         assert scorer_request.tags == []
-        assert scorer_request.defaults.model_name == "gpt-4.1-mini"
+        assert scorer_request.defaults.model_name == "gpt-5.4-mini"
         assert scorer_request.defaults.num_judges == 3
         assert scorer_request.output_type == OutputTypeEnum.BOOLEAN
         assert scorer_request.defaults.cot_enabled is True
@@ -322,7 +322,7 @@ class TestPublicFunctions:
             "Test prompt",
             StepType.llm,  # default
             True,  # default
-            "gpt-4.1-mini",  # default
+            "gpt-5.4-mini",  # default
             3,  # default
             "",  # default
             [],  # default
