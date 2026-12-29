@@ -1589,7 +1589,7 @@ def test_flush_on_error_called_when_flush_raises(
 @patch("galileo.logger.logger.LogStreams")
 @patch("galileo.logger.logger.Projects")
 @patch("galileo.logger.logger.Traces")
-def test_flush_warns_when_flush_raises_without_on_error(
+def test_flush_logs_an_error_when_flush_raises_without_on_error(
     mock_traces_client: Mock, mock_projects_client: Mock, mock_logstreams_client: Mock, reset_context
 ) -> None:
     # Given: the logger's flush raises and no on_error callback is provided
@@ -1606,12 +1606,12 @@ def test_flush_warns_when_flush_raises_without_on_error(
 
     llm_call(query="input")
 
-    # When/Then: flush does not raise; a warning is logged instead
+    # When/Then: flush does not raise; an error is logged instead
 
     with patch("galileo.decorator._logger") as mock_logger:
         galileo_context.flush()
-        mock_logger.warning.assert_called_once()
-        assert "flush failed" in mock_logger.warning.call_args[0][0]
+        mock_logger.error.assert_called_once()
+        assert "flush failed" in mock_logger.error.call_args[0][0]
 
 
 @patch("galileo.logger.logger.LogStreams")

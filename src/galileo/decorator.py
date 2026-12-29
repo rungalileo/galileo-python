@@ -1176,7 +1176,7 @@ class GalileoDecorator:
             The logger mode. Defaults to None.
         on_error
             Optional callback invoked with the exception when a flush error occurs. If None,
-            a warning is logged instead. Defaults to None.
+            an error is logged instead. Defaults to None.
         """
 
         # Build a wrapper that logs via this module's logger (so callers can patch
@@ -1189,7 +1189,7 @@ class GalileoDecorator:
                 except Exception as cb_exc:
                     _logger.warning(f"Galileo flush on_error callback raised: {cb_exc}")
             else:
-                _logger.warning(f"Galileo flush failed, continuing without flushing: {exc}")
+                _logger.error(f"Galileo flush failed, continuing without flushing: {exc}")
 
         try:
             self.get_logger_instance(

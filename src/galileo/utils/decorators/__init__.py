@@ -11,6 +11,8 @@ from galileo.utils.decorators.exception_handling import (
     INFRASTRUCTURE_EXCEPTIONS,
     RETRYABLE_STATUS_CODES,
     async_warn_catch_exception,
+    async_warn_catch_unless_raising,
+    raising_ingestion_errors,
     retry_on_transient_http_error,
     warn_catch_exception,
 )
@@ -20,9 +22,11 @@ __all__ = [
     "INFRASTRUCTURE_EXCEPTIONS",
     "RETRYABLE_STATUS_CODES",
     "async_warn_catch_exception",
+    "async_warn_catch_unless_raising",
     "galileo_logging_enabled",
     "nop_async",
     "nop_sync",
+    "raising_ingestion_errors",
     "retry_on_transient_http_error",
     "warn_catch_exception",
 ]
