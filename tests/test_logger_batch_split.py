@@ -10,6 +10,7 @@ from uuid import UUID
 
 import httpx
 import pytest
+from pydantic import SecretStr
 
 from galileo.logger import GalileoLogger
 from galileo.logger.ingest_batching import INGEST_SERVICE_BODY_LIMIT_BYTES, TARGET_INGEST_REQUEST_BYTES
@@ -511,15 +512,11 @@ def test_silent_host_is_tried_twice_per_flush(
     assert [trace.name for trace in logger.traces] == names
 
 
-def test_timeouts_between_good_requests_do_not_stop_the_flush(
-    service: FakeIngestService, new_logger: Callable
-) -> None:
+def test_timeouts_between_good_requests_do_not_stop_the_flush(service: FakeIngestService, new_logger: Callable) -> None:
     # Given: the first and the third request time out
     logger = new_logger()
     names = add_traces(logger, 30)
-    service.status_for = lambda sent: (
-        fail_with(httpx.ReadTimeout) if {"trace-0", "trace-16"} & set(sent) else 200
-    )
+    service.status_for = lambda sent: (fail_with(httpx.ReadTimeout) if {"trace-0", "trace-16"} & set(sent) else 200)
 
     # When: flushing
     logger.flush(on_error=Mock())
@@ -531,10 +528,7 @@ def test_timeouts_between_good_requests_do_not_stop_the_flush(
 
 
 def test_refusal_of_a_forwarded_request_drops_its_traces(
-    service: FakeIngestService,
-    new_logger: Callable,
-    caplog: pytest.LogCaptureFixture,
-    enable_galileo_logging: None,
+    service: FakeIngestService, new_logger: Callable, caplog: pytest.LogCaptureFixture, enable_galileo_logging: None
 ) -> None:
     # Given: a hook that forwards through a second logger, which the service forbids
     forwarder = new_logger()
@@ -561,7 +555,9 @@ def test_forwarded_copy_that_matches_no_original_drops_nothing(
     forwarder = new_logger()
 
     def forward(request: TracesIngestRequest) -> None:
-        stranger = request.traces[0].model_copy(update={"id": None, "created_at": datetime(2000, 1, 1, tzinfo=timezone.utc)})
+        stranger = request.traces[0].model_copy(
+            update={"id": None, "created_at": datetime(2000, 1, 1, tzinfo=timezone.utc)}
+        )
         forwarder.ingest_traces(request.model_copy(update={"traces": [stranger]}))
 
     logger = new_logger(ingestion_hook=forward)
@@ -588,3 +584,75 @@ def test_error_raised_by_the_hook_itself_drops_nothing(new_logger: Callable) -> 
     # Then: the traces are kept
     on_error.assert_called_once_with(refusal)
     assert [trace.name for trace in logger.traces] == names
+
+
+@pytest.mark.parametrize("token, kept", [("", 1), ("a.signed.token", 0)])
+def test_401_after_a_failed_sign_in_keeps_the_traces(token: str, kept: int, new_logger: Callable) -> None:
+    # Given: the standard API client, whose sign-in left this token, and an upload answered with 401
+    logger = new_logger()
+    client = Traces(project_id=logger.project_id, log_stream_id=LOG_STREAM_ID)
+    client.config = Mock(jwt_token=SecretStr(token))
+    logger._traces_client = client
+    refusal = GalileoHTTPException(message="unauthorized", status_code=401, response_text="")
+    add_traces(logger, 1, content="small")
+
+    # When: flushing
+    with patch.object(Traces, "_make_async_request", AsyncMock(side_effect=refusal)):
+        logger.flush(on_error=Mock())
+
+    # Then: without a token the trace stays for the next flush, and with one it is dropped
+    assert len(logger.traces) == kept
+
+
+def test_refused_client_setup_in_a_hook_drops_nothing(new_logger: Callable) -> None:
+    # Given: a forwarding logger whose sign-in is refused before any upload
+    refusal = GalileoHTTPException(message="forbidden", status_code=403, response_text="")
+    forwarder = new_logger()
+    forwarder._traces_client = None
+    logger = new_logger(ingestion_hook=forwarder.ingest_traces)
+    names = add_traces(logger, 2, content="small")
+
+    # When: flushing
+    with patch.object(forwarder, "_create_traces_client", side_effect=refusal):
+        logger.flush(on_error=Mock())
+
+    # Then: the traces are kept
+    assert [trace.name for trace in logger.traces] == names
+
+
+def test_upload_that_can_still_succeed_keeps_a_trace_refused_elsewhere(
+    service: FakeIngestService, new_logger: Callable
+) -> None:
+    # Given: a hook that uploads to two places, where one is busy and the other forbids
+    first, second = new_logger(), new_logger()
+
+    def forward(request: TracesIngestRequest) -> None:
+        first.ingest_traces(request)
+        second.ingest_traces(request)
+
+    logger = new_logger(ingestion_hook=forward)
+    names = add_traces(logger, 2, content="small")
+    statuses = iter([429, 403])
+    service.status_for = lambda sent: next(statuses)
+
+    # When: flushing
+    logger.flush(on_error=Mock())
+
+    # Then: the traces are kept for the busy one
+    assert [trace.name for trace in logger.traces] == names
+
+
+def test_direct_ingest_logs_the_traces_it_loses_as_an_error(
+    service: FakeIngestService, new_logger: Callable, caplog: pytest.LogCaptureFixture, enable_galileo_logging: None
+) -> None:
+    # Given: a direct call, which has no queue, and a service that fails it
+    logger = new_logger()
+    add_traces(logger, 2, content="small")
+    service.status_for = lambda sent: 503
+
+    # When: ingesting directly
+    with caplog.at_level(logging.INFO):
+        logger.ingest_traces(TracesIngestRequest(traces=logger.traces))
+
+    # Then: the count and the status are logged as an error
+    assert any("for 2 trace(s), HTTP 503" in message for message in errors_of(caplog))

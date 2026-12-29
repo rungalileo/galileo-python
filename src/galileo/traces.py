@@ -1,4 +1,5 @@
 import logging
+from http import HTTPStatus
 from threading import local
 from typing import Any
 from uuid import UUID
@@ -19,6 +20,7 @@ from galileo.utils.decorators import async_warn_catch_exception, async_warn_catc
 from galileo.utils.headers_data import get_sdk_header
 from galileo_core.constants.http_headers import HttpHeaders
 from galileo_core.constants.request_method import RequestMethod
+from galileo_core.exceptions.http import GalileoHTTPException
 
 _logger = logging.getLogger(__name__)
 
@@ -81,9 +83,16 @@ class Traces:
 
         json = traces_ingest_request.model_dump(mode="json")
 
-        return await self._make_async_request(
-            RequestMethod.POST, endpoint=Routes.traces.format(project_id=self.project_id), json=json
-        )
+        try:
+            return await self._make_async_request(
+                RequestMethod.POST, endpoint=Routes.traces.format(project_id=self.project_id), json=json
+            )
+        except GalileoHTTPException as e:
+            # Only the API-key sign-in raises when it is refused. A password or SSO sign-in that fails, even with
+            # 429 or 5xx, leaves an empty token, and the upload then gets a 401 that a later attempt can avoid.
+            if e.status_code == HTTPStatus.UNAUTHORIZED and not self.config.jwt_token:
+                raise ConnectionError("Sign-in failed during the upload") from e
+            raise
 
     @async_warn_catch_exception(logger=_logger)
     async def ingest_spans(self, spans_ingest_request: SpansIngestRequest) -> dict[str, str]:

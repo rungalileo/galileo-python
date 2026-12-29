@@ -243,7 +243,7 @@ galileo_context.flush()
 - 401, 403, 404 or another 4xx: the traces of the request are dropped and logged as an error. A lasting 401 or 403 therefore loses traces, so watch for it.
 - 408, 425, 429, 5xx or no answer: the traces stay queued for the next flush. The queue has no size limit, so a long outage keeps every trace in memory. After a refused connection, or two requests in a row without an answer, the flush stops sending and keeps the rest.
 
-An `ingestion_hook` must be safe to run again on the same traces. An error that the hook itself raises drops nothing. Neither does a refused upload of a forwarded trace that cannot be matched to a trace of the batch.
+An `ingestion_hook` must be safe to run again on the same traces. An error that the hook itself raises drops nothing. Neither does a refused upload of a forwarded trace that cannot be matched to a trace of the batch. A direct `logger.ingest_traces()` call has no queue: traces that fail are logged as an error and are not kept.
 
 **A flush is not a receipt for your trace.** `galileo_context.flush()` returns nothing and does not raise on upload errors, so a normal return is not a confirmation that a given trace was sent. `logger.flush()` returns the traces that were accepted, which is still not the fate of your own trace: it returns an empty list in three different situations. Nothing was pending, a concurrent flush had already carried your trace, or every upload failed. An empty list therefore does not mean your trace was not sent.
 

@@ -198,9 +198,9 @@ async def send_batches(
                 batch_failures = await send(batch)
             except Exception as e:
                 failure = IngestFailure(e, traces, may_drop=resplit)
-                if isinstance(e, (httpx.TransportError, ConnectionError, TimeoutError)):
+                if isinstance(e, httpx.TransportError | ConnectionError | TimeoutError):
                     unanswered += 1
-                    refused = isinstance(e, (httpx.ConnectError, ConnectionRefusedError))
+                    refused = isinstance(e, httpx.ConnectError | ConnectionRefusedError)
                     if refused or unanswered >= MAX_UNANSWERED_REQUESTS_IN_A_ROW:
                         unreachable = e
                 else:

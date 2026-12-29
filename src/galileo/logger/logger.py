@@ -2495,14 +2495,22 @@ class GalileoLogger(TracesLogger):
         marks_before_send: dict[uuid.UUID, weakref.ref | None],
     ) -> None:
         """Put back the traces of a detached batch that a later flush can still upload."""
+        # A hook can upload a trace more than once. One upload that can still succeed keeps the trace.
+        retried = {id(trace) for failure in failures if not failure.is_permanent for trace in failure.traces}
         dropped: set[int] = set()
         for failure in failures:
             count = len(failure.traces)
-            noun = "trace" if count == 1 else "traces"
             if failure.is_permanent:
-                dropped.update(id(trace) for trace in failure.traces)
-                self._logger.error(f"Dropping {count} {noun} refused with HTTP {failure.status_code}: {failure.error}")
+                gone = {id(trace) for trace in failure.traces} - retried
+                if not gone:
+                    continue
+                dropped.update(gone)
+                noun = "trace" if len(gone) == 1 else "traces"
+                self._logger.error(
+                    f"Dropping {len(gone)} {noun} refused with HTTP {failure.status_code}: {failure.error}"
+                )
             else:
+                noun = "trace" if count == 1 else "traces"
                 self._logger.warning(f"Upload of {count} {noun} failed, keeping for the next flush: {failure.error}")
 
         kept = [trace for trace in logged_traces if id(trace) not in accepted and id(trace) not in dropped]
@@ -2805,8 +2813,14 @@ class GalileoLogger(TracesLogger):
             )
         uploads = _hook_uploads.get()
         for failure in failures:
-            self._logger.warning(f"Ingestion error in ingest_traces: {failure.error}")
-            if uploads is not None:
+            count = len(failure.traces)
+            status = f"HTTP {failure.status_code}" if failure.status_code else "no HTTP answer"
+            message = f"Ingestion error in ingest_traces for {count} trace(s), {status}: {failure.error}"
+            if uploads is None:
+                # There is no queue behind a direct call, so these traces are lost.
+                self._logger.error(message)
+            else:
+                self._logger.warning(message)
                 uploads.add(failure)
 
     @contextlib.contextmanager
@@ -2817,7 +2831,7 @@ class GalileoLogger(TracesLogger):
         except Exception as e:
             uploads = _hook_uploads.get()
             if uploads is not None:
-                uploads.add(IngestFailure(e, tuple(ingest_request.traces)))
+                uploads.add(IngestFailure(e, tuple(ingest_request.traces), may_drop=False))
             raise
 
     @nop_sync
