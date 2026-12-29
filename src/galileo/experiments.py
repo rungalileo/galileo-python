@@ -359,7 +359,7 @@ def run_experiment(
         Optional callback invoked with the exception when a flush error occurs. Only applies
         to the function flow — ignored in the prompt-template flow (a warning is logged if
         provided there). Creation errors always propagate regardless of this callback. If None,
-        flush errors are logged as warnings. Defaults to None.
+        flush errors are logged as errors. Defaults to None.
     experiment_group
         Optional name of an experiment group to assign this run to. If a group with this
         name does not exist in the project, the API auto-creates it. If neither

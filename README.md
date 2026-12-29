@@ -237,7 +237,7 @@ galileo_context.flush()
 
 **Large flushes.** A flush sends requests of at most about 8 MiB each, in trace order. A trace larger than that is sent alone. An `ingestion_hook` still receives one call with the whole batch.
 
-**Failed uploads.** Pass `logger.flush(on_error=...)` to receive the exception of the first failed request. Without a callback the SDK logs an error. The other requests of the same flush are still sent. Traces refused as too large (HTTP 413) are dropped, because a retry is refused again. Other failed traces stay queued for the next flush.
+**Failed uploads.** Pass `logger.flush(on_error=...)` to receive the exception of the first failed request. Without a callback the SDK logs an error. The other requests of the same flush are still sent. A request refused as too large (HTTP 413) is halved and sent again. A trace that is refused alone is dropped, because a retry is refused again. Other failed traces stay queued for the next flush, so an `ingestion_hook` must be safe to run again on the same traces.
 
 **A flush is not a receipt for your trace.** `galileo_context.flush()` returns nothing and does not raise on upload errors, so a normal return is not a confirmation that a given trace was sent. `logger.flush()` returns the traces that were accepted, which is still not the fate of your own trace: it returns an empty list in three different situations. Nothing was pending, a concurrent flush had already carried your trace, or every upload failed. An empty list therefore does not mean your trace was not sent.
 

@@ -8,9 +8,11 @@ DO NOT use for resource management operations (CRUD) - those should raise except
 so users get clear feedback about failures.
 """
 
+import contextlib
 import functools
 import logging
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextvars import ContextVar
 from logging import Logger
 from typing import Any
 
@@ -132,12 +134,22 @@ def async_warn_catch_exception(
     return wrapper
 
 
+_raise_ingestion_errors: ContextVar[bool] = ContextVar("galileo_raise_ingestion_errors", default=False)
+
+
+@contextlib.contextmanager
+def raising_ingestion_errors() -> Iterator[None]:
+    """Let the errors of `async_warn_catch_unless_raising` coroutines reach the code inside this block."""
+    token = _raise_ingestion_errors.set(True)
+    try:
+        yield
+    finally:
+        _raise_ingestion_errors.reset(token)
+
+
 def async_warn_catch_unless_raising(logger: Logger) -> Callable:
     """
-    `async_warn_catch_exception` that a caller can turn off for one call.
-
-    The decorated coroutine takes an extra keyword, `raise_on_error`. When it is True the exception reaches the
-    caller, which must then handle it. The default keeps the resilient behaviour.
+    `async_warn_catch_exception` that a caller can turn off with `raising_ingestion_errors()`.
 
     Parameters
     ----------
@@ -154,8 +166,8 @@ def async_warn_catch_unless_raising(logger: Logger) -> Callable:
         resilient = async_warn_catch_exception(logger=logger)(f)
 
         @functools.wraps(f)
-        async def inner(*args: Any, raise_on_error: bool = False, **kwargs: Any) -> Any:
-            return await (f if raise_on_error else resilient)(*args, **kwargs)
+        async def inner(*args: Any, **kwargs: Any) -> Any:
+            return await (f if _raise_ingestion_errors.get() else resilient)(*args, **kwargs)
 
         return inner
 

@@ -10,7 +10,7 @@ import threading
 import time
 import uuid
 import weakref
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from contextvars import ContextVar
 from datetime import datetime
 from typing import TYPE_CHECKING, Any, Union
@@ -27,7 +27,7 @@ from galileo.constants.tracing import PARENT_ID_HEADER, TRACE_ID_HEADER
 from galileo.exceptions import GalileoLoggerException
 from galileo.log_streams import LogStreams
 from galileo.logger.control import ControlAppliesTo, ControlCheckStage, ControlResult
-from galileo.logger.ingest_batching import FlushError, IngestFailure, split_ingest_request
+from galileo.logger.ingest_batching import FlushError, IngestFailure, send_batches, split_ingest_request
 from galileo.logger.task_handler import ThreadPoolTaskHandler
 from galileo.projects import Projects
 from galileo.schema.content_blocks import (
@@ -63,6 +63,7 @@ from galileo.utils.decorators import (
     async_warn_catch_exception,
     nop_async,
     nop_sync,
+    raising_ingestion_errors,
     retry_on_transient_http_error,
     warn_catch_exception,
 )
@@ -2165,7 +2166,8 @@ class GalileoLogger(TracesLogger):
         ----------
         on_error : Optional[Callable[[Exception], None]]
             Callback invoked when a flush error occurs. When provided the exception
-            is passed to the callback instead of being logged as an error. It is called
+            is passed to the callback instead of being logged by `flush()`. Dropped traces are
+            always logged. It is called
             once per flush, with the first failure. The callback itself is protected: if it
             raises, the exception is logged as a warning. Defaults to None (log an error).
 
@@ -2451,57 +2453,55 @@ class GalileoLogger(TracesLogger):
         )
 
         failures: list[IngestFailure] = []
-        accepted_ids: set[uuid.UUID] = set()
+        accepted: set[int] = set()
         try:
             # A hook keeps its contract of one call with the whole request.
             batches = [traces_ingest_request] if self._ingestion_hook else split_ingest_request(traces_ingest_request)
-            for batch in batches:
-                batch_ids = frozenset(trace.id for trace in batch.traces)
-                try:
-                    batch_failures = await self._send_ingest_request(batch)
-                except Exception as e:
-                    batch_failures = [IngestFailure(e, batch_ids)]
-                failures.extend(batch_failures)
-                accepted_ids |= batch_ids.difference(*(failure.trace_ids for failure in batch_failures))
+            await send_batches(
+                batches,
+                self._send_ingest_request,
+                resplit=not self._ingestion_hook,
+                failures=failures,
+                accepted=accepted,
+            )
         except BaseException:
             # `asyncio.CancelledError` is not an Exception, so cancelling an in-flight
             # `async_flush()` would otherwise drop the detached batch.
-            self._restore_traces(logged_traces, accepted_ids, failures, marks_before_send)
+            self._restore_traces(logged_traces, accepted, failures, marks_before_send)
             raise
 
-        uploaded = [trace for trace in logged_traces if trace.id in accepted_ids]
+        uploaded = [trace for trace in logged_traces if id(trace) in accepted]
         if uploaded:
             count = len(uploaded)
             self._logger.info(f"Successfully flushed {count} {'trace' if count == 1 else 'traces'}.")
 
-        self._restore_traces(logged_traces, accepted_ids, failures, marks_before_send)
-        self._set_current_parent(None)  # Reset parent tracking
+        self._restore_traces(logged_traces, accepted, failures, marks_before_send)
         if failures:
+            if not uploaded:
+                raise failures[0].error
             raise FlushError(failures[0].error, uploaded)
+        self._set_current_parent(None)  # Reset parent tracking
         return uploaded
 
     def _restore_traces(
         self,
         logged_traces: list[LoggedTrace],
-        accepted_ids: set[uuid.UUID],
+        accepted: set[int],
         failures: list[IngestFailure],
         marks_before_send: dict[uuid.UUID, weakref.ref | None],
     ) -> None:
-        """Put back the traces of a detached batch that a later flush can still upload.
-
-        A request refused for its size is refused again on every retry, so its traces are dropped.
-        """
-        refused_ids: set[uuid.UUID] = set()
+        """Put back the traces of a detached batch that a later flush can still upload."""
+        dropped: set[int] = set()
         for failure in failures:
-            count = len(failure.trace_ids)
+            count = len(failure.traces)
             noun = "trace" if count == 1 else "traces"
-            if failure.is_too_large:
-                refused_ids |= failure.trace_ids
+            if failure.is_permanent:
+                dropped.update(id(trace) for trace in failure.traces)
                 self._logger.error(f"Dropping {count} {noun} refused as too large: {failure.error}")
             else:
                 self._logger.warning(f"Upload of {count} {noun} failed, keeping for the next flush: {failure.error}")
 
-        kept = [trace for trace in logged_traces if trace.id not in accepted_ids and trace.id not in refused_ids]
+        kept = [trace for trace in logged_traces if id(trace) not in accepted and id(trace) not in dropped]
         self.traces = kept + self.traces
         for trace in kept:
             if trace.id in marks_before_send:
@@ -2518,7 +2518,8 @@ class GalileoLogger(TracesLogger):
         raise. A failure of the hook itself, or of the traces client, raises.
         """
         if not self._ingestion_hook:
-            await self._traces_client.ingest_traces(traces_ingest_request, raise_on_error=True)
+            with raising_ingestion_errors():
+                await self._traces_client.ingest_traces(traces_ingest_request)
             return []
 
         failures: list[IngestFailure] = []
@@ -2541,7 +2542,7 @@ class GalileoLogger(TracesLogger):
                 await asyncio.to_thread(self._ingestion_hook, traces_ingest_request)
         finally:
             _forwarded_failures.reset(token)
-        return failures
+        return [failure.matched_to(traces_ingest_request.traces) for failure in failures]
 
     @nop_sync
     @warn_catch_exception(exceptions=(Exception,))
@@ -2784,16 +2785,38 @@ class GalileoLogger(TracesLogger):
 
         Can be used in combination with the `ingestion_hook` to ingest modified traces.
         """
-        if self._traces_client is None:
-            self._traces_client = self._create_traces_client()
-        forwarded_failures = _forwarded_failures.get()
-        for batch in split_ingest_request(ingest_request):
-            try:
-                await self._traces_client.ingest_traces(batch, raise_on_error=True)
-            except Exception as e:
-                self._logger.warning(f"Ingestion error in ingest_traces: {e}")
-                if forwarded_failures is not None:
-                    forwarded_failures.append(IngestFailure(e, frozenset(trace.id for trace in batch.traces)))
+        failures: list[IngestFailure] = []
+        with self._reporting_to_flush(ingest_request):
+            if self._traces_client is None:
+                self._traces_client = self._create_traces_client()
+            await send_batches(
+                split_ingest_request(ingest_request),
+                self._forward_batch,
+                resplit=True,
+                failures=failures,
+                accepted=set(),
+            )
+        forwarded = _forwarded_failures.get()
+        for failure in failures:
+            self._logger.warning(f"Ingestion error in ingest_traces: {failure.error}")
+            if forwarded is not None:
+                forwarded.append(failure)
+
+    async def _forward_batch(self, batch: TracesIngestRequest) -> list[IngestFailure]:
+        with raising_ingestion_errors():
+            await self._traces_client.ingest_traces(batch)
+        return []
+
+    @contextlib.contextmanager
+    def _reporting_to_flush(self, ingest_request: TracesIngestRequest) -> Iterator[None]:
+        """Report an error of a forward to the flush that runs the hook, if any, before it is swallowed."""
+        try:
+            yield
+        except Exception as e:
+            forwarded = _forwarded_failures.get()
+            if forwarded is not None:
+                forwarded.append(IngestFailure(e, tuple(ingest_request.traces)))
+            raise
 
     @nop_sync
     @warn_catch_exception(exceptions=(Exception,))
@@ -2803,6 +2826,7 @@ class GalileoLogger(TracesLogger):
 
         Can be used in combination with the `ingestion_hook` to ingest modified traces.
         """
-        if self._traces_client is None:
-            self._traces_client = self._create_traces_client()
+        with self._reporting_to_flush(ingest_request):
+            if self._traces_client is None:
+                self._traces_client = self._create_traces_client()
         return async_run(self.async_ingest_traces(ingest_request))

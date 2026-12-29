@@ -3,10 +3,9 @@
 from __future__ import annotations
 
 import logging
-from collections.abc import Iterator
+from collections.abc import Awaitable, Callable, Iterable, Iterator
 from dataclasses import dataclass
 from http import HTTPStatus
-from uuid import UUID
 
 import httpx
 
@@ -26,19 +25,34 @@ _logger = logging.getLogger(__name__)
 
 @dataclass(frozen=True)
 class IngestFailure:
-    """One upload request that was not accepted, and the traces it carried."""
+    """One upload that was not accepted, and the traces it carried."""
 
     error: Exception
-    trace_ids: frozenset[UUID]
+    traces: tuple[LoggedTrace, ...]
 
     @property
     def is_too_large(self) -> bool:
-        """Whether the request was refused for its size, so that sending it again cannot succeed."""
+        """Whether the upload was refused for its size."""
         if isinstance(self.error, httpx.HTTPStatusError):
             return self.error.response.status_code == HTTPStatus.REQUEST_ENTITY_TOO_LARGE
         if isinstance(self.error, GalileoHTTPException):
             return self.error.status_code == HTTPStatus.REQUEST_ENTITY_TOO_LARGE
         return False
+
+    @property
+    def is_permanent(self) -> bool:
+        """Whether sending these traces again cannot succeed: one trace alone is too large."""
+        return self.is_too_large and len(self.traces) == 1
+
+    def matched_to(self, originals: list[LoggedTrace]) -> IngestFailure:
+        """
+        Restate a failure of forwarded copies in terms of the traces they were made from.
+
+        A hook may rebuild traces without their ids. Then every original counts as failed.
+        """
+        failed_ids = {trace.id for trace in self.traces}
+        matched = tuple(trace for trace in originals if trace.id is not None and trace.id in failed_ids)
+        return IngestFailure(self.error, matched if len(matched) == len(self.traces) else tuple(originals))
 
 
 class FlushError(Exception):
@@ -72,7 +86,11 @@ def split_ingest_request(request: TracesIngestRequest) -> Iterator[TracesIngestR
     start = 0
     size_bytes = envelope_bytes
     for index, trace in enumerate(request.traces):
-        trace_bytes = len(trace.model_dump_json().encode()) + len(",")
+        try:
+            trace_bytes = len(trace.model_dump_json().encode()) + len(",")
+        except ValueError:
+            # A trace that cannot be encoded travels alone, so that only its own request fails.
+            trace_bytes = TARGET_INGEST_REQUEST_BYTES
         if envelope_bytes + trace_bytes > INGEST_SERVICE_BODY_LIMIT_BYTES:
             _logger.error(
                 f"Trace {trace.id} is {trace_bytes} bytes, above the ingest limit of "
@@ -84,3 +102,49 @@ def split_ingest_request(request: TracesIngestRequest) -> Iterator[TracesIngestR
             size_bytes = envelope_bytes
         size_bytes += trace_bytes
     yield request if start == 0 else request.model_copy(update={"traces": request.traces[start:]})
+
+
+async def send_batches(
+    batches: Iterable[TracesIngestRequest],
+    send: Callable[[TracesIngestRequest], Awaitable[list[IngestFailure]]],
+    *,
+    resplit: bool,
+    failures: list[IngestFailure],
+    accepted: set[int],
+) -> None:
+    """
+    Send each batch in turn, so that one failure does not stop the others.
+
+    Parameters
+    ----------
+    batches : Iterable[TracesIngestRequest]
+        The requests to send, in order.
+    send : Callable[[TracesIngestRequest], Awaitable[list[IngestFailure]]]
+        Sends one request. It raises, or returns the failures it could not raise.
+    resplit : bool
+        Whether a request refused as too large is halved and sent again.
+    failures : list[IngestFailure]
+        Receives each failure.
+    accepted : set[int]
+        Receives `id()` of each accepted trace. It is filled as requests succeed, so that a cancelled
+        caller still knows what was sent.
+    """
+    for planned in batches:
+        pending = [planned]
+        while pending:
+            batch = pending.pop(0)
+            try:
+                batch_failures = await send(batch)
+            except Exception as e:
+                failure = IngestFailure(e, tuple(batch.traces))
+                if resplit and failure.is_too_large and len(batch.traces) > 1:
+                    half = len(batch.traces) // 2
+                    pending[:0] = [
+                        batch.model_copy(update={"traces": traces})
+                        for traces in (batch.traces[:half], batch.traces[half:])
+                    ]
+                    continue
+                batch_failures = [failure]
+            failures.extend(batch_failures)
+            failed = {id(trace) for failure in batch_failures for trace in failure.traces}
+            accepted.update(id(trace) for trace in batch.traces if id(trace) not in failed)

@@ -1326,7 +1326,7 @@ def test_get_last_output_llm_message_raw() -> None:
     trace.spans = [llm_span]
 
     # When: getting the last output
-    output, _redacted_output = GalileoLogger._get_last_output(trace)
+    output, redacted_output = GalileoLogger._get_last_output(trace)
 
     # Then: the raw Message is returned (caller coerces for Trace destinations)
     assert isinstance(output, Message)
@@ -1714,7 +1714,7 @@ async def test_ingest_traces_methods(
     ingest_request = TracesIngestRequest(traces=[trace])
 
     await logger.async_ingest_traces(ingest_request)
-    mock_traces_client_instance.ingest_traces.assert_awaited_once_with(ingest_request, raise_on_error=True)
+    mock_traces_client_instance.ingest_traces.assert_awaited_once_with(ingest_request)
 
     logger.ingest_traces(ingest_request)
     assert mock_traces_client_instance.ingest_traces.call_count == 2
