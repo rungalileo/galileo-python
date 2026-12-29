@@ -237,7 +237,13 @@ galileo_context.flush()
 
 **Large flushes.** A flush sends requests of at most about 8 MiB each, in trace order. A trace larger than that is sent alone. An `ingestion_hook` still receives one call with the whole batch.
 
-**Failed uploads.** Pass `logger.flush(on_error=...)` to receive the exception of the first failed request. Without a callback the SDK logs an error. The other requests of the same flush are still sent. A request refused as too large (HTTP 413) is halved and sent again. A trace that is refused alone is dropped, because a retry is refused again. Other failed traces stay queued for the next flush, so an `ingestion_hook` must be safe to run again on the same traces.
+**Failed uploads.** Pass `logger.flush(on_error=...)` to receive the exception of the first failed request. Without a callback the SDK logs an error. What happens to the traces of a failed request depends on the answer:
+
+- 400, 413 or 422: the request is halved and sent again. A trace that is refused alone is dropped and logged as an error.
+- 401, 403, 404 or another 4xx: the traces of the request are dropped and logged as an error. A lasting 401 or 403 therefore loses traces, so watch for it.
+- 408, 425, 429, 5xx or no answer: the traces stay queued for the next flush. The queue has no size limit, so a long outage keeps every trace in memory. After a refused connection, or two requests in a row without an answer, the flush stops sending and keeps the rest.
+
+An `ingestion_hook` must be safe to run again on the same traces. An error that the hook itself raises drops nothing. Neither does a refused upload of a forwarded trace that cannot be matched to a trace of the batch.
 
 **A flush is not a receipt for your trace.** `galileo_context.flush()` returns nothing and does not raise on upload errors, so a normal return is not a confirmation that a given trace was sent. `logger.flush()` returns the traces that were accepted, which is still not the fate of your own trace: it returns an empty list in three different situations. Nothing was pending, a concurrent flush had already carried your trace, or every upload failed. An empty list therefore does not mean your trace was not sent.
 

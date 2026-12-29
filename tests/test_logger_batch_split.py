@@ -154,7 +154,7 @@ def test_refused_request_reaches_on_error_and_the_others_are_sent(
     # And: success is logged for the accepted traces only, and the refused one is dropped
     assert f"Successfully flushed {len(accepted)} traces." in caplog.text
     assert f"Successfully flushed {len(names)} traces." not in caplog.text
-    assert "Dropping 1 trace refused as too large" in caplog.text
+    assert "Dropping 1 trace refused with HTTP 413" in caplog.text
     assert logger.traces == []
 
 
@@ -399,3 +399,192 @@ def test_refused_copy_without_an_id_drops_only_its_original(service: FakeIngestS
     # Then: the others are uploaded once, and nothing stays queued
     assert [trace.name for trace in uploaded] == [name for name in names if name != "trace-1"]
     assert logger.traces == []
+
+
+def fail_with(error: type[httpx.TransportError]) -> None:
+    raise error("no answer")
+
+
+def errors_of(caplog: pytest.LogCaptureFixture) -> list[str]:
+    return [record.message for record in caplog.records if record.levelno == logging.ERROR]
+
+
+@pytest.mark.parametrize("status", [400, 422])
+def test_one_refused_trace_does_not_hold_back_its_neighbours(
+    status: int,
+    service: FakeIngestService,
+    new_logger: Callable,
+    caplog: pytest.LogCaptureFixture,
+    enable_galileo_logging: None,
+) -> None:
+    # Given: the service refuses any request that holds trace 9
+    logger = new_logger()
+    names = add_traces(logger, 20)
+    service.status_for = lambda sent: status if "trace-9" in sent else 200
+    on_error = Mock()
+
+    # When: flushing once
+    with caplog.at_level(logging.INFO):
+        uploaded = logger.flush(on_error=on_error)
+
+    # Then: every other trace is uploaded and nothing stays queued
+    assert [trace.name for trace in uploaded] == [name for name in names if name != "trace-9"]
+    assert flatten(service.accepted) == [trace.name for trace in uploaded]
+    assert logger.traces == []
+    on_error.assert_called_once()
+    assert any(f"Dropping 1 trace refused with HTTP {status}" in message for message in errors_of(caplog))
+
+
+@pytest.mark.parametrize("status", [401, 403, 404])
+def test_refusal_that_no_part_can_pass_drops_the_requests_without_halving(
+    status: int,
+    service: FakeIngestService,
+    new_logger: Callable,
+    caplog: pytest.LogCaptureFixture,
+    enable_galileo_logging: None,
+) -> None:
+    # Given: the service refuses everything
+    logger = new_logger()
+    add_traces(logger, 10)
+    service.status_for = lambda sent: status
+    on_error = Mock()
+
+    # When: flushing
+    with caplog.at_level(logging.INFO):
+        uploaded = logger.flush(on_error=on_error)
+
+    # Then: one attempt per planned request, nothing queued, and the caller is told once
+    assert uploaded == []
+    assert len(service.body_sizes) == 2
+    assert logger.traces == []
+    on_error.assert_called_once()
+    assert any(f"refused with HTTP {status}" in message for message in errors_of(caplog))
+
+
+@pytest.mark.parametrize("status", [408, 425, 429, 503])
+def test_answer_that_a_retry_can_change_keeps_the_traces(
+    status: int, service: FakeIngestService, new_logger: Callable
+) -> None:
+    # Given: the service is busy
+    logger = new_logger()
+    names = add_traces(logger, 10)
+    service.status_for = lambda sent: status
+
+    # When: flushing
+    logger.flush(on_error=Mock())
+
+    # Then: no request is halved and every trace stays queued
+    assert len(service.body_sizes) == 2
+    assert [trace.name for trace in logger.traces] == names
+
+
+def test_refused_connection_is_tried_once_per_flush(service: FakeIngestService, new_logger: Callable) -> None:
+    # Given: a host that refuses connections, and enough traces for several requests
+    logger = new_logger()
+    names = add_traces(logger, 30)
+    service.status_for = lambda sent: fail_with(httpx.ConnectError)
+    on_error = Mock()
+
+    # When: flushing
+    logger.flush(on_error=on_error)
+
+    # Then: one attempt, and the unsent traces are kept in order
+    assert len(service.body_sizes) == 1
+    assert [trace.name for trace in logger.traces] == names
+    on_error.assert_called_once()
+
+
+@pytest.mark.parametrize("error", [httpx.ReadTimeout, httpx.WriteTimeout, httpx.ConnectTimeout])
+def test_silent_host_is_tried_twice_per_flush(
+    error: type[httpx.TransportError], service: FakeIngestService, new_logger: Callable
+) -> None:
+    # Given: a host that never answers, and enough traces for several requests
+    logger = new_logger()
+    names = add_traces(logger, 30)
+    service.status_for = lambda sent: fail_with(error)
+
+    # When: flushing
+    logger.flush(on_error=Mock())
+
+    # Then: two attempts, and every trace is kept in order
+    assert len(service.body_sizes) == 2
+    assert [trace.name for trace in logger.traces] == names
+
+
+def test_timeouts_between_good_requests_do_not_stop_the_flush(
+    service: FakeIngestService, new_logger: Callable
+) -> None:
+    # Given: the first and the third request time out
+    logger = new_logger()
+    names = add_traces(logger, 30)
+    service.status_for = lambda sent: (
+        fail_with(httpx.ReadTimeout) if {"trace-0", "trace-16"} & set(sent) else 200
+    )
+
+    # When: flushing
+    logger.flush(on_error=Mock())
+
+    # Then: every request is tried and only the timed-out traces are kept
+    assert len(service.body_sizes) == 4
+    assert sorted(flatten(service.accepted) + [trace.name for trace in logger.traces]) == sorted(names)
+    assert {"trace-0", "trace-16"} <= {trace.name for trace in logger.traces}
+
+
+def test_refusal_of_a_forwarded_request_drops_its_traces(
+    service: FakeIngestService,
+    new_logger: Callable,
+    caplog: pytest.LogCaptureFixture,
+    enable_galileo_logging: None,
+) -> None:
+    # Given: a hook that forwards through a second logger, which the service forbids
+    forwarder = new_logger()
+    logger = new_logger(ingestion_hook=forwarder.ingest_traces)
+    add_traces(logger, 10)
+    service.status_for = lambda sent: 403
+    on_error = Mock()
+
+    # When: flushing
+    with caplog.at_level(logging.INFO):
+        uploaded = logger.flush(on_error=on_error)
+
+    # Then: nothing stays queued, and the caller is told once
+    assert uploaded == []
+    assert logger.traces == []
+    on_error.assert_called_once()
+    assert any("refused with HTTP 403" in message for message in errors_of(caplog))
+
+
+def test_forwarded_copy_that_matches_no_original_drops_nothing(
+    service: FakeIngestService, new_logger: Callable
+) -> None:
+    # Given: a hook that forwards one unrecognisable trace of its own, which the service forbids
+    forwarder = new_logger()
+
+    def forward(request: TracesIngestRequest) -> None:
+        stranger = request.traces[0].model_copy(update={"id": None, "created_at": datetime(2000, 1, 1, tzinfo=timezone.utc)})
+        forwarder.ingest_traces(request.model_copy(update={"traces": [stranger]}))
+
+    logger = new_logger(ingestion_hook=forward)
+    names = add_traces(logger, 2, content="small")
+    service.status_for = lambda sent: 403
+
+    # When: flushing
+    logger.flush(on_error=Mock())
+
+    # Then: the originals are kept
+    assert [trace.name for trace in logger.traces] == names
+
+
+def test_error_raised_by_the_hook_itself_drops_nothing(new_logger: Callable) -> None:
+    # Given: a hook that fails with a 403 of its own, before any upload
+    refusal = GalileoHTTPException(message="forbidden", status_code=403, response_text="")
+    logger = new_logger(ingestion_hook=Mock(side_effect=refusal))
+    names = add_traces(logger, 2, content="small")
+    on_error = Mock()
+
+    # When: flushing
+    logger.flush(on_error=on_error)
+
+    # Then: the traces are kept
+    on_error.assert_called_once_with(refusal)
+    assert [trace.name for trace in logger.traces] == names

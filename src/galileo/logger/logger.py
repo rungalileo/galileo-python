@@ -2501,7 +2501,7 @@ class GalileoLogger(TracesLogger):
             noun = "trace" if count == 1 else "traces"
             if failure.is_permanent:
                 dropped.update(id(trace) for trace in failure.traces)
-                self._logger.error(f"Dropping {count} {noun} refused as too large: {failure.error}")
+                self._logger.error(f"Dropping {count} {noun} refused with HTTP {failure.status_code}: {failure.error}")
             else:
                 self._logger.warning(f"Upload of {count} {noun} failed, keeping for the next flush: {failure.error}")
 
