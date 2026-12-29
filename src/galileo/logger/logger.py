@@ -2807,7 +2807,7 @@ class GalileoLogger(TracesLogger):
         for failure in failures:
             self._logger.warning(f"Ingestion error in ingest_traces: {failure.error}")
             if uploads is not None:
-                uploads.add(failure, ingest_request.traces)
+                uploads.add(failure)
 
     @contextlib.contextmanager
     def _reporting_to_flush(self, ingest_request: TracesIngestRequest) -> Iterator[None]:
@@ -2817,7 +2817,7 @@ class GalileoLogger(TracesLogger):
         except Exception as e:
             uploads = _hook_uploads.get()
             if uploads is not None:
-                uploads.add(IngestFailure(e, tuple(ingest_request.traces)), ingest_request.traces)
+                uploads.add(IngestFailure(e, tuple(ingest_request.traces)))
             raise
 
     @nop_sync

@@ -4,6 +4,7 @@ import asyncio
 import json
 import logging
 from collections.abc import Callable, Iterator
+from datetime import datetime, timezone
 from unittest.mock import AsyncMock, Mock, PropertyMock, patch
 from uuid import UUID
 
@@ -382,11 +383,14 @@ def test_refused_copy_without_an_id_drops_only_its_original(service: FakeIngestS
     forwarder = new_logger()
 
     def forward(request: TracesIngestRequest) -> None:
-        traces = [trace.model_copy(update={"id": None}) for trace in request.traces]
+        traces = [trace.model_copy(update={"id": None}) for trace in reversed(request.traces)]
         forwarder.ingest_traces(request.model_copy(update={"traces": traces}))
 
     logger = new_logger(ingestion_hook=forward)
     names = add_traces(logger, 4, content="small")
+    # Distinct times on every platform: they are what identifies a copy without an id.
+    for second, trace in enumerate(logger.traces):
+        trace.created_at = datetime(2026, 1, 1, second=second, tzinfo=timezone.utc)
     service.status_for = lambda sent: 413 if "trace-1" in sent else 200
 
     # When: flushing

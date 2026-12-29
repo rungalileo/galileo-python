@@ -52,31 +52,30 @@ class HookUploads:
     originals: tuple[LoggedTrace, ...]
     failures: list[IngestFailure] = field(default_factory=list)
 
-    def add(self, failure: IngestFailure, forwarded: list[LoggedTrace]) -> None:
+    def add(self, failure: IngestFailure) -> None:
         """
         Record the failure of a forwarded upload.
 
-        A hook may rebuild traces without their ids. Then a forwarded request of the same length is matched by
-        position, and any other one fails every original.
+        A hook may rebuild or reorder traces. A copy is matched to its original by id, then by `created_at`
+        when that is unique among the originals. A copy that matches neither fails every original.
 
         Parameters
         ----------
         failure : IngestFailure
-            The failure, which names traces of `forwarded`.
-        forwarded : list[LoggedTrace]
-            Every trace the hook passed on in this call.
+            The failure, which names the forwarded traces.
         """
-        failed_ids = {trace.id for trace in failure.traces}
-        matched = tuple(trace for trace in self.originals if trace.id is not None and trace.id in failed_ids)
-        if len(matched) != len(failure.traces):
-            if len(forwarded) == len(self.originals):
-                failed = {id(trace) for trace in failure.traces}
-                matched = tuple(
-                    original for original, copy in zip(self.originals, forwarded, strict=True) if id(copy) in failed
-                )
-            else:
-                matched = self.originals
-        self.failures.append(IngestFailure(failure.error, matched))
+        by_id = {trace.id: trace for trace in self.originals if trace.id is not None}
+        by_time = {trace.created_at: trace for trace in self.originals}
+        if len(by_time) < len(self.originals):
+            by_time = {}
+        matched: list[LoggedTrace] = []
+        for copy in failure.traces:
+            original = by_id.get(copy.id) or by_time.get(copy.created_at)
+            if original is None:
+                self.failures.append(IngestFailure(failure.error, self.originals))
+                return
+            matched.append(original)
+        self.failures.append(IngestFailure(failure.error, tuple(matched)))
 
 
 class FlushError(Exception):
