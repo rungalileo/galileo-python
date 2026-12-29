@@ -105,7 +105,8 @@ def split_ingest_request(request: TracesIngestRequest) -> Iterator[TracesIngestR
     TracesIngestRequest
         Requests that together hold each trace of `request` once.
     """
-    # pydantic writes compact JSON with non-ASCII characters unescaped, which is what httpx puts on the wire.
+    # pydantic writes compact JSON with non-ASCII characters unescaped, which is what httpx 0.28 puts on the wire.
+    # httpx 0.27 escapes them, so a body can then be up to 3 times this estimate, still below the service limit.
     envelope_bytes = len(request.model_dump_json(exclude={"traces"}).encode()) + len(',"traces":[]')
     start = 0
     size_bytes = envelope_bytes

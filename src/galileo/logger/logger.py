@@ -2192,8 +2192,9 @@ class GalileoLogger(TracesLogger):
                 # Using finally ensures cleanup even if ingestion fails.
                 self._set_current_parent(None)
         except Exception as e:
+            error = e
             if isinstance(e, FlushError):
-                e, uploaded = e.error, e.uploaded
+                error, uploaded = e.error, e.uploaded
             if on_error is not None:
                 # Guard the callback so a buggy on_error never crashes the caller.
                 # When flush() is called through GalileoDecorator, the decorator wraps
@@ -2201,11 +2202,11 @@ class GalileoLogger(TracesLogger):
                 # try/except is effectively a no-op on that path — it exists solely for
                 # callers that invoke flush() directly and supply their own callback.
                 try:
-                    on_error(e)
+                    on_error(error)
                 except Exception as cb_exc:
                     self._logger.warning(f"on_error callback raised: {cb_exc}")
             else:
-                self._logger.error(f"Ingestion error in flush: {e}")
+                self._logger.error(f"Ingestion error in flush: {error}")
             return uploaded
 
     @nop_async
@@ -2792,23 +2793,21 @@ class GalileoLogger(TracesLogger):
         with self._reporting_to_flush(ingest_request):
             if self._traces_client is None:
                 self._traces_client = self._create_traces_client()
+            client = self._traces_client
+
+            async def forward(batch: TracesIngestRequest) -> list[IngestFailure]:
+                with raising_ingestion_errors():
+                    await client.ingest_traces(batch)
+                return []
+
             await send_batches(
-                split_ingest_request(ingest_request),
-                self._forward_batch,
-                resplit=True,
-                failures=failures,
-                accepted=set(),
+                split_ingest_request(ingest_request), forward, resplit=True, failures=failures, accepted=set()
             )
         uploads = _hook_uploads.get()
         for failure in failures:
             self._logger.warning(f"Ingestion error in ingest_traces: {failure.error}")
             if uploads is not None:
                 uploads.add(failure, ingest_request.traces)
-
-    async def _forward_batch(self, batch: TracesIngestRequest) -> list[IngestFailure]:
-        with raising_ingestion_errors():
-            await self._traces_client.ingest_traces(batch)
-        return []
 
     @contextlib.contextmanager
     def _reporting_to_flush(self, ingest_request: TracesIngestRequest) -> Iterator[None]:
