@@ -2231,6 +2231,9 @@ class GalileoLogger(TracesLogger):
         except FlushError as e:
             self._logger.error(f"Ingestion error in async_flush: {e.error}")
             return e.uploaded
+        except Exception as e:
+            self._logger.error(f"Ingestion error in async_flush: {e}")
+            return []
         finally:
             # Reset parent tracking. Using finally ensures cleanup even if ingestion fails.
             self._set_current_parent(None)
@@ -2522,6 +2525,7 @@ class GalileoLogger(TracesLogger):
                 await self._traces_client.ingest_traces(traces_ingest_request)
             return []
 
+        originals = list(traces_ingest_request.traces)
         failures: list[IngestFailure] = []
         token = _forwarded_failures.set(failures)
         try:
@@ -2542,7 +2546,7 @@ class GalileoLogger(TracesLogger):
                 await asyncio.to_thread(self._ingestion_hook, traces_ingest_request)
         finally:
             _forwarded_failures.reset(token)
-        return [failure.matched_to(traces_ingest_request.traces) for failure in failures]
+        return [failure.matched_to(originals) for failure in failures]
 
     @nop_sync
     @warn_catch_exception(exceptions=(Exception,))

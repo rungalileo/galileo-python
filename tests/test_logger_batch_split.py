@@ -342,3 +342,36 @@ def test_refusal_from_the_api_client_is_reported_and_dropped(new_logger: Callabl
     # Then: the caller gets it and the trace is not queued again
     on_error.assert_called_once_with(refusal)
     assert logger.traces == []
+
+
+def test_hook_that_replaces_the_request_traces_does_not_requeue_them(new_logger: Callable) -> None:
+    # Given: a hook that redacts by assigning copies to the request
+    def redact(request: TracesIngestRequest) -> None:
+        request.traces = [trace.model_copy() for trace in request.traces]
+
+    logger = new_logger(ingestion_hook=redact)
+    names = add_traces(logger, 2, content="small")
+
+    # When: flushing
+    uploaded = logger.flush()
+
+    # Then: the originals count as uploaded and nothing stays queued
+    assert [trace.name for trace in uploaded] == names
+    assert logger.traces == []
+
+
+@pytest.mark.asyncio
+async def test_async_flush_returns_an_empty_list_when_every_upload_fails(
+    service: FakeIngestService, new_logger: Callable
+) -> None:
+    # Given: the service fails every request
+    logger = new_logger()
+    add_traces(logger, 2, content="small")
+    service.status_for = lambda sent: 500
+
+    # When: flushing asynchronously
+    uploaded = await logger.async_flush()
+
+    # Then: nothing was uploaded and the traces are kept
+    assert uploaded == []
+    assert len(logger.traces) == 2

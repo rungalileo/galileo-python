@@ -133,18 +133,19 @@ async def send_batches(
         pending = [planned]
         while pending:
             batch = pending.pop(0)
+            # Read before the send: a hook may replace `batch.traces`.
+            traces = tuple(batch.traces)
             try:
                 batch_failures = await send(batch)
             except Exception as e:
-                failure = IngestFailure(e, tuple(batch.traces))
-                if resplit and failure.is_too_large and len(batch.traces) > 1:
-                    half = len(batch.traces) // 2
+                failure = IngestFailure(e, traces)
+                if resplit and failure.is_too_large and len(traces) > 1:
+                    half = len(traces) // 2
                     pending[:0] = [
-                        batch.model_copy(update={"traces": traces})
-                        for traces in (batch.traces[:half], batch.traces[half:])
+                        batch.model_copy(update={"traces": list(part)}) for part in (traces[:half], traces[half:])
                     ]
                     continue
                 batch_failures = [failure]
             failures.extend(batch_failures)
             failed = {id(trace) for failure in batch_failures for trace in failure.traces}
-            accepted.update(id(trace) for trace in batch.traces if id(trace) not in failed)
+            accepted.update(id(trace) for trace in traces if id(trace) not in failed)
