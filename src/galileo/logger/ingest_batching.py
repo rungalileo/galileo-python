@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Awaitable, Callable, Iterable, Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from http import HTTPStatus
 
 import httpx
@@ -44,15 +44,39 @@ class IngestFailure:
         """Whether sending these traces again cannot succeed: one trace alone is too large."""
         return self.is_too_large and len(self.traces) == 1
 
-    def matched_to(self, originals: list[LoggedTrace]) -> IngestFailure:
-        """
-        Restate a failure of forwarded copies in terms of the traces they were made from.
 
-        A hook may rebuild traces without their ids. Then every original counts as failed.
+@dataclass
+class HookUploads:
+    """The uploads that an ingestion hook forwards, and their failures in terms of the traces the hook received."""
+
+    originals: tuple[LoggedTrace, ...]
+    failures: list[IngestFailure] = field(default_factory=list)
+
+    def add(self, failure: IngestFailure, forwarded: list[LoggedTrace]) -> None:
         """
-        failed_ids = {trace.id for trace in self.traces}
-        matched = tuple(trace for trace in originals if trace.id is not None and trace.id in failed_ids)
-        return IngestFailure(self.error, matched if len(matched) == len(self.traces) else tuple(originals))
+        Record the failure of a forwarded upload.
+
+        A hook may rebuild traces without their ids. Then a forwarded request of the same length is matched by
+        position, and any other one fails every original.
+
+        Parameters
+        ----------
+        failure : IngestFailure
+            The failure, which names traces of `forwarded`.
+        forwarded : list[LoggedTrace]
+            Every trace the hook passed on in this call.
+        """
+        failed_ids = {trace.id for trace in failure.traces}
+        matched = tuple(trace for trace in self.originals if trace.id is not None and trace.id in failed_ids)
+        if len(matched) != len(failure.traces):
+            if len(forwarded) == len(self.originals):
+                failed = {id(trace) for trace in failure.traces}
+                matched = tuple(
+                    original for original, copy in zip(self.originals, forwarded, strict=True) if id(copy) in failed
+                )
+            else:
+                matched = self.originals
+        self.failures.append(IngestFailure(failure.error, matched))
 
 
 class FlushError(Exception):

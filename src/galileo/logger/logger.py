@@ -27,7 +27,7 @@ from galileo.constants.tracing import PARENT_ID_HEADER, TRACE_ID_HEADER
 from galileo.exceptions import GalileoLoggerException
 from galileo.log_streams import LogStreams
 from galileo.logger.control import ControlAppliesTo, ControlCheckStage, ControlResult
-from galileo.logger.ingest_batching import FlushError, IngestFailure, send_batches, split_ingest_request
+from galileo.logger.ingest_batching import FlushError, HookUploads, IngestFailure, send_batches, split_ingest_request
 from galileo.logger.task_handler import ThreadPoolTaskHandler
 from galileo.projects import Projects
 from galileo.schema.content_blocks import (
@@ -120,7 +120,7 @@ _ingest_service_cache: dict[str, bool] = {}
 _logger = logging.getLogger("galileo.logger")
 # Set while a flush runs an ingestion hook. `ingest_traces` adds the uploads it could not send, so that the flush
 # can report them: the hook itself never sees an exception from it.
-_forwarded_failures: ContextVar[list[IngestFailure] | None] = ContextVar("galileo_forwarded_failures", default=None)
+_hook_uploads: ContextVar[HookUploads | None] = ContextVar("galileo_hook_uploads", default=None)
 
 
 def _ingest_cache_key(api_url: str, extra_headers: dict[str, str] | None) -> str:
@@ -2525,9 +2525,8 @@ class GalileoLogger(TracesLogger):
                 await self._traces_client.ingest_traces(traces_ingest_request)
             return []
 
-        originals = list(traces_ingest_request.traces)
-        failures: list[IngestFailure] = []
-        token = _forwarded_failures.set(failures)
+        uploads = HookUploads(tuple(traces_ingest_request.traces))
+        token = _hook_uploads.set(uploads)
         try:
             if inspect.iscoroutinefunction(self._ingestion_hook):
                 await self._ingestion_hook(traces_ingest_request)
@@ -2545,8 +2544,8 @@ class GalileoLogger(TracesLogger):
                 # See SC-60512.
                 await asyncio.to_thread(self._ingestion_hook, traces_ingest_request)
         finally:
-            _forwarded_failures.reset(token)
-        return [failure.matched_to(originals) for failure in failures]
+            _hook_uploads.reset(token)
+        return uploads.failures
 
     @nop_sync
     @warn_catch_exception(exceptions=(Exception,))
@@ -2800,11 +2799,11 @@ class GalileoLogger(TracesLogger):
                 failures=failures,
                 accepted=set(),
             )
-        forwarded = _forwarded_failures.get()
+        uploads = _hook_uploads.get()
         for failure in failures:
             self._logger.warning(f"Ingestion error in ingest_traces: {failure.error}")
-            if forwarded is not None:
-                forwarded.append(failure)
+            if uploads is not None:
+                uploads.add(failure, ingest_request.traces)
 
     async def _forward_batch(self, batch: TracesIngestRequest) -> list[IngestFailure]:
         with raising_ingestion_errors():
@@ -2817,9 +2816,9 @@ class GalileoLogger(TracesLogger):
         try:
             yield
         except Exception as e:
-            forwarded = _forwarded_failures.get()
-            if forwarded is not None:
-                forwarded.append(IngestFailure(e, tuple(ingest_request.traces)))
+            uploads = _hook_uploads.get()
+            if uploads is not None:
+                uploads.add(IngestFailure(e, tuple(ingest_request.traces)), ingest_request.traces)
             raise
 
     @nop_sync

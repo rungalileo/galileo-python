@@ -375,3 +375,23 @@ async def test_async_flush_returns_an_empty_list_when_every_upload_fails(
     # Then: nothing was uploaded and the traces are kept
     assert uploaded == []
     assert len(logger.traces) == 2
+
+
+def test_refused_copy_without_an_id_drops_only_its_original(service: FakeIngestService, new_logger: Callable) -> None:
+    # Given: a hook that forwards copies without ids, and a service that refuses one of them as too large
+    forwarder = new_logger()
+
+    def forward(request: TracesIngestRequest) -> None:
+        traces = [trace.model_copy(update={"id": None}) for trace in request.traces]
+        forwarder.ingest_traces(request.model_copy(update={"traces": traces}))
+
+    logger = new_logger(ingestion_hook=forward)
+    names = add_traces(logger, 4, content="small")
+    service.status_for = lambda sent: 413 if "trace-1" in sent else 200
+
+    # When: flushing
+    uploaded = logger.flush(on_error=Mock())
+
+    # Then: the others are uploaded once, and nothing stays queued
+    assert [trace.name for trace in uploaded] == [name for name in names if name != "trace-1"]
+    assert logger.traces == []
