@@ -15,7 +15,7 @@ from galileo.schema.trace import (
     TracesIngestRequest,
     TraceUpdateRequest,
 )
-from galileo.utils.decorators import async_warn_catch_exception
+from galileo.utils.decorators import async_warn_catch_exception, async_warn_catch_unless_raising
 from galileo.utils.headers_data import get_sdk_header
 from galileo_core.constants.http_headers import HttpHeaders
 from galileo_core.constants.request_method import RequestMethod
@@ -72,7 +72,7 @@ class Traces:
             params=params,
         )
 
-    @async_warn_catch_exception(logger=_logger)
+    @async_warn_catch_unless_raising(logger=_logger)
     async def ingest_traces(self, traces_ingest_request: TracesIngestRequest) -> dict[str, str]:
         if self.experiment_id:
             traces_ingest_request.experiment_id = UUID(self.experiment_id)
@@ -209,7 +209,7 @@ class IngestTraces:
             self._thread_local.client = httpx.AsyncClient(timeout=60)
         return self._thread_local.client
 
-    @async_warn_catch_exception(logger=_logger)
+    @async_warn_catch_unless_raising(logger=_logger)
     async def ingest_traces(self, traces_ingest_request: TracesIngestRequest) -> dict[str, Any]:
         if self.experiment_id:
             traces_ingest_request.experiment_id = UUID(self.experiment_id)

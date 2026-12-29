@@ -132,6 +132,36 @@ def async_warn_catch_exception(
     return wrapper
 
 
+def async_warn_catch_unless_raising(logger: Logger) -> Callable:
+    """
+    `async_warn_catch_exception` that a caller can turn off for one call.
+
+    The decorated coroutine takes an extra keyword, `raise_on_error`. When it is True the exception reaches the
+    caller, which must then handle it. The default keeps the resilient behaviour.
+
+    Parameters
+    ----------
+    logger : Logger
+        The logger to use for warning messages.
+
+    Returns
+    -------
+    Callable
+        A decorator that wraps the async function with exception handling.
+    """
+
+    def wrapper(f: Callable) -> Callable:
+        resilient = async_warn_catch_exception(logger=logger)(f)
+
+        @functools.wraps(f)
+        async def inner(*args: Any, raise_on_error: bool = False, **kwargs: Any) -> Any:
+            return await (f if raise_on_error else resilient)(*args, **kwargs)
+
+        return inner
+
+    return wrapper
+
+
 # HTTP status codes that indicate transient errors worth retrying
 RETRYABLE_STATUS_CODES: frozenset[int] = frozenset(
     {

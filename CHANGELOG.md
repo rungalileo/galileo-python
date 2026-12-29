@@ -5,6 +5,10 @@
 
 ### Bug Fixes
 
+- **Split a large flush and report a refused one**: A flush sent every buffered trace in one request. The ingest service refuses a body above 50,000,000 bytes, and the SDK logged that refusal as a warning, logged success, and discarded the traces.
+
+  A flush now sends requests of at most about 8 MiB each, in trace order. A trace larger than that goes alone. A request that is refused or fails reaches `flush(on_error=...)`, or is logged as an error, and the other requests are still sent. `logger.flush()` returns only the traces that were accepted. Traces refused as too large (413) are dropped, because a retry is refused again. Other failed traces stay queued for the next flush. `logger.ingest_traces()` splits the same way. An `ingestion_hook` still receives one call with the whole batch.
+
 - **Only flush traces that no other task is still building**: Concurrent tasks share one `GalileoLogger`, and therefore one internal trace list, whenever they run on the same thread against the same project and log stream. A flush treated that shared list as if it belonged to the caller, which produced three silent failures: a trace appended while a flush was in flight was discarded; two overlapping flushes each sent the whole list, so a trace went out once per in-flight flush; and a flush sent traces a sibling task had started and not concluded, so they reached Galileo with no output, no duration and no status code.
 
   A flush now hands the batch off rather than clearing the list afterwards — so a trace appended mid-flush is picked up by the next flush instead of being lost — and it sends only the caller's own trace plus traces that no live context is still building. Traces held back leave with their owner's flush, or once that owner finishes. The batch is restored if the send fails or is cancelled, and finished traces still leave together in one request, so this costs no extra requests.

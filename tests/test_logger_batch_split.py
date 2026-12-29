@@ -1,0 +1,267 @@
+"""A flush is split by serialized size, and a refused request reaches the caller."""
+
+import asyncio
+import json
+import logging
+from collections.abc import Callable, Iterator
+from unittest.mock import Mock, PropertyMock, patch
+
+import httpx
+import pytest
+
+from galileo.logger import GalileoLogger
+from galileo.logger.ingest_batching import INGEST_SERVICE_BODY_LIMIT_BYTES, TARGET_INGEST_REQUEST_BYTES
+from galileo.schema.trace import TracesIngestRequest
+from galileo.traces import IngestTraces
+from tests.testutils.setup import setup_mock_logstreams_client, setup_mock_projects_client, setup_mock_traces_client
+
+LOG_STREAM_ID = "6c4e3f7e-4a9a-4e7e-8c1f-3a9a3a9a3a9b"
+# Shared by every large trace, so that the test payloads cost little memory.
+MEGABYTE = "x" * 1_000_000
+
+
+class FakeIngestService:
+    """Answers the HTTP requests of a real `IngestTraces` client and records what it received."""
+
+    def __init__(self) -> None:
+        self.status_for: Callable[[list[str]], int] = lambda names: 200
+        self.accepted: list[list[str]] = []
+        self.body_sizes: list[int] = []
+
+    def handle(self, request: httpx.Request) -> httpx.Response:
+        self.body_sizes.append(len(request.content))
+        names = [trace["name"] for trace in json.loads(request.content)["traces"]]
+        status = self.status_for(names)
+        if status == 200:
+            self.accepted.append(names)
+        return httpx.Response(status, json={})
+
+
+@pytest.fixture
+def service() -> Iterator[FakeIngestService]:
+    fake = FakeIngestService()
+    client = httpx.AsyncClient(transport=httpx.MockTransport(fake.handle))
+    with patch.object(IngestTraces, "_client", new_callable=PropertyMock, return_value=client):
+        yield fake
+
+
+@pytest.fixture
+def new_logger() -> Iterator[Callable[..., GalileoLogger]]:
+    with (
+        patch("galileo.logger.logger.Traces") as traces,
+        patch("galileo.logger.logger.Projects") as projects,
+        patch("galileo.logger.logger.LogStreams") as log_streams,
+    ):
+        setup_mock_traces_client(traces)
+        setup_mock_projects_client(projects)
+        setup_mock_logstreams_client(log_streams)
+
+        def _new_logger(**kwargs: object) -> GalileoLogger:
+            logger = GalileoLogger(project="my_project", log_stream="my_log_stream", **kwargs)
+            logger._traces_client = IngestTraces(
+                project_id=logger.project_id,
+                base_url="http://localtest:8088",
+                api_key="key",
+                log_stream_id=LOG_STREAM_ID,
+            )
+            return logger
+
+        yield _new_logger
+
+
+def add_traces(logger: GalileoLogger, count: int, content: str = MEGABYTE) -> list[str]:
+    names = [f"trace-{index}" for index in range(count)]
+    for name in names:
+        logger.start_trace(input=content, name=name)
+        logger.conclude(output="done")
+    return names
+
+
+def flatten(requests: list[list[str]]) -> list[str]:
+    return [name for names in requests for name in names]
+
+
+def test_flush_above_the_service_limit_is_split_in_order(service: FakeIngestService, new_logger: Callable) -> None:
+    # Given: more bytes of traces than the ingest service accepts in one request
+    logger = new_logger()
+    names = add_traces(logger, 52)
+
+    # When: flushing
+    uploaded = logger.flush()
+
+    # Then: several requests, each below the target, hold each trace once and in order
+    assert sum(service.body_sizes) > INGEST_SERVICE_BODY_LIMIT_BYTES
+    assert len(service.body_sizes) > 1
+    assert max(service.body_sizes) <= TARGET_INGEST_REQUEST_BYTES
+    assert flatten(service.accepted) == names
+    assert [trace.name for trace in uploaded] == names
+
+
+def test_non_ascii_text_is_counted_in_bytes(service: FakeIngestService, new_logger: Callable) -> None:
+    # Given: text that takes two bytes per character on the wire
+    logger = new_logger()
+    names = add_traces(logger, 16, content="é" * 500_000)
+
+    # When: flushing
+    logger.flush()
+
+    # Then: each body is below the target in bytes
+    assert len(service.body_sizes) > 1
+    assert max(service.body_sizes) <= TARGET_INGEST_REQUEST_BYTES
+    assert flatten(service.accepted) == names
+
+
+def test_small_flush_is_one_request_with_the_whole_batch(service: FakeIngestService, new_logger: Callable) -> None:
+    # Given: two small traces
+    logger = new_logger()
+    add_traces(logger, 2, content="small")
+    expected = TracesIngestRequest(traces=logger.traces, log_stream_id=LOG_STREAM_ID)
+    expected_body = httpx.Request("POST", "http://test", json=expected.model_dump(mode="json", exclude_none=True))
+
+    # When: flushing
+    logger.flush()
+
+    # Then: one request, with the body of an unsplit send
+    assert service.body_sizes == [len(expected_body.content)]
+
+
+def test_refused_request_reaches_on_error_and_the_others_are_sent(
+    service: FakeIngestService, new_logger: Callable, caplog: pytest.LogCaptureFixture, enable_galileo_logging: None
+) -> None:
+    # Given: the service refuses the request that holds trace 9
+    logger = new_logger()
+    names = add_traces(logger, 20)
+    service.status_for = lambda sent: 413 if "trace-9" in sent else 200
+    on_error = Mock()
+
+    # When: flushing
+    with caplog.at_level(logging.INFO):
+        uploaded = logger.flush(on_error=on_error)
+
+    # Then: the caller gets the 413 once, and the other requests are sent
+    on_error.assert_called_once()
+    assert on_error.call_args.args[0].response.status_code == 413
+    assert len(service.body_sizes) == 3
+    accepted = flatten(service.accepted)
+    assert "trace-9" not in accepted
+    assert [trace.name for trace in uploaded] == accepted
+    # And: success is logged for the accepted traces only, and the refused ones are dropped
+    assert f"Successfully flushed {len(accepted)} traces." in caplog.text
+    assert f"Successfully flushed {len(names)} traces." not in caplog.text
+    assert f"Dropping {len(names) - len(accepted)} traces refused as too large" in caplog.text
+    assert logger.traces == []
+
+
+def test_failed_request_without_callback_logs_an_error_and_keeps_its_traces(
+    service: FakeIngestService, new_logger: Callable, caplog: pytest.LogCaptureFixture, enable_galileo_logging: None
+) -> None:
+    # Given: the service fails every request
+    logger = new_logger()
+    names = add_traces(logger, 2, content="small")
+    service.status_for = lambda sent: 500
+
+    # When: flushing without a callback
+    with caplog.at_level(logging.INFO):
+        uploaded = logger.flush()
+
+    # Then: an error is logged, no success is logged, and the traces stay for the next flush
+    assert uploaded == []
+    assert any(r.levelno == logging.ERROR and "Ingestion error in flush" in r.message for r in caplog.records)
+    assert "Successfully flushed" not in caplog.text
+    assert [trace.name for trace in logger.traces] == names
+
+    # When: the service recovers
+    service.status_for = lambda sent: 200
+    logger.flush()
+
+    # Then: the kept traces are sent
+    assert flatten(service.accepted) == names
+
+
+async def test_async_flush_returns_the_accepted_traces(service: FakeIngestService, new_logger: Callable) -> None:
+    # Given: the service fails the request that holds the first trace
+    logger = new_logger()
+    names = add_traces(logger, 10)
+    service.status_for = lambda sent: 500 if "trace-0" in sent else 200
+
+    # When: flushing asynchronously
+    uploaded = await logger.async_flush()
+
+    # Then: the accepted traces are returned and the others are kept
+    assert [trace.name for trace in uploaded] == flatten(service.accepted)
+    assert [trace.name for trace in logger.traces] == [name for name in names if name not in flatten(service.accepted)]
+
+
+async def test_cancelled_flush_keeps_only_the_unsent_traces(new_logger: Callable) -> None:
+    # Given: a flush that is cancelled during its second request
+    logger = new_logger()
+    names = add_traces(logger, 10)
+    sent: list[str] = []
+
+    async def cancel_second_request(request: TracesIngestRequest, raise_on_error: bool = False) -> None:
+        if sent:
+            raise asyncio.CancelledError
+        sent.extend(trace.name for trace in request.traces)
+
+    logger._traces_client.ingest_traces = cancel_second_request
+
+    # When/Then: the cancellation reaches the caller
+    with pytest.raises(asyncio.CancelledError):
+        await logger.async_flush()
+
+    # Then: the accepted traces are not sent again
+    assert [trace.name for trace in logger.traces] == names[len(sent) :]
+
+
+def test_single_trace_above_the_limit_is_logged_and_reported(
+    service: FakeIngestService, new_logger: Callable, caplog: pytest.LogCaptureFixture, enable_galileo_logging: None
+) -> None:
+    # Given: a trace above the service limit, between two small ones
+    logger = new_logger()
+    for name, content in (("small-0", "a"), ("big", "a" * 5_000), ("small-1", "a")):
+        logger.start_trace(input=content, name=name)
+        logger.conclude(output="done")
+    service.status_for = lambda sent: 413 if "big" in sent else 200
+    on_error = Mock()
+
+    # When: flushing
+    with (
+        patch("galileo.logger.ingest_batching.INGEST_SERVICE_BODY_LIMIT_BYTES", 4_000),
+        patch("galileo.logger.ingest_batching.TARGET_INGEST_REQUEST_BYTES", 2_000),
+        caplog.at_level(logging.INFO),
+    ):
+        logger.flush(on_error=on_error)
+
+    # Then: the size and the limit are logged, it travels alone, and the refusal is reported
+    assert "above the ingest limit of 4000 bytes" in caplog.text
+    on_error.assert_called_once()
+    assert service.accepted == [["small-0"], ["small-1"]]
+    assert len(service.body_sizes) == 3
+
+
+@pytest.mark.parametrize("status", [413, 500])
+def test_refusal_of_a_request_forwarded_by_a_hook_reaches_on_error(
+    status: int, service: FakeIngestService, new_logger: Callable
+) -> None:
+    # Given: a hook that forwards the whole batch through a second logger, which splits it
+    forwarder = new_logger()
+    received: list[int] = []
+
+    def forward(request: TracesIngestRequest) -> None:
+        received.append(len(request.traces))
+        forwarder.ingest_traces(request)
+
+    logger = new_logger(ingestion_hook=forward)
+    names = add_traces(logger, 10)
+    service.status_for = lambda sent: status if "trace-0" in sent else 200
+    on_error = Mock()
+
+    # When: flushing
+    uploaded = logger.flush(on_error=on_error)
+
+    # Then: one hook call, the failure is reported, and only the accepted traces are returned
+    assert received == [10]
+    on_error.assert_called_once()
+    assert [trace.name for trace in uploaded] == flatten(service.accepted)
+    assert 0 < len(uploaded) < len(names)
+    assert len(logger.traces) == (0 if status == 413 else len(names) - len(uploaded))
