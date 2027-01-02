@@ -63,8 +63,13 @@ class ResponseGeneratorSync:
         self.should_complete_trace = should_complete_trace
         self.completion_start_time: datetime | None = None
         self.status_code = status_code
+        self._exhausted = False
 
     def __iter__(self):
+        if self._exhausted:
+            return
+
+        exhausted = False
         try:
             for i in self.response:
                 self.items.append(i)
@@ -73,10 +78,16 @@ class ResponseGeneratorSync:
                     self.completion_start_time = _get_timestamp()
 
                 yield i
+            exhausted = True
         finally:
-            self._finalize()
+            if not self._exhausted:
+                self._exhausted = exhausted
+                self._finalize()
 
     def __next__(self):
+        if self._exhausted:
+            raise StopIteration
+
         try:
             item = self.response.__next__()
             self.items.append(item)
@@ -87,6 +98,7 @@ class ResponseGeneratorSync:
             return item
 
         except StopIteration:
+            self._exhausted = True
             self._finalize()
 
             raise
