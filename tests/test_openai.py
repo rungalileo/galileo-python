@@ -141,6 +141,52 @@ def test_streamed_openai_call(
     assert payload.traces[0].spans[0].output == Message(content="Hello", role=MessageRole.assistant)
 
 
+@pytest.mark.parametrize("use_next", [False, True])
+@patch("openai.resources.chat.Completions.create")
+@patch("galileo.logger.logger.LogStreams")
+@patch("galileo.logger.logger.Projects")
+@patch("galileo.logger.logger.Traces")
+def test_stream_exhaustion_does_not_log_twice(
+    mock_traces_client: Mock, mock_projects_client: Mock, mock_logstreams_client: Mock, openai_create, use_next
+) -> None:
+    mock_traces_client_instance = setup_mock_traces_client(mock_traces_client)
+    setup_mock_projects_client(mock_projects_client)
+    setup_mock_logstreams_client(mock_logstreams_client)
+    openai_create.return_value = Stream(
+        cast_to=ChatCompletionChunk, client=openai.OpenAI(), response=Response(status_code=200, content=EventStream())
+    )
+
+    galileo_context.reset()
+    OpenAIGalileo().register_tracing()
+    stream = openai.chat.completions.create(
+        messages=[{"role": "user", "content": "Say this is a test"}], model="gpt-3.5-turbo", stream=True
+    )
+
+    if use_next:
+        chunks = []
+        while True:
+            try:
+                chunks.append(next(stream))
+            except StopIteration:
+                break
+    else:
+        chunks = list(stream)
+
+    assert "".join(chunk.choices[0].delta.content or "" for chunk in chunks) == "Hello"
+
+    # Iterator protocol permits repeated consumption of an exhausted stream.
+    for _ in range(2):
+        with pytest.raises(StopIteration):
+            next(stream)
+        assert list(stream) == []
+
+    galileo_context.flush()
+    payload = mock_traces_client_instance.ingest_traces.call_args[0][0]
+    assert len(payload.traces) == 1
+    assert len(payload.traces[0].spans) == 1
+    assert payload.traces[0].spans[0].output == Message(content="Hello", role=MessageRole.assistant)
+
+
 @patch("openai.resources.chat.Completions.create")
 @patch("galileo.logger.logger.LogStreams")
 @patch("galileo.logger.logger.Projects")
@@ -645,6 +691,10 @@ def test_responses_api_streaming(
     assert event_count >= 1
     assert completed_event is not None
     assert completed_event.response.status == "completed"
+
+    with pytest.raises(StopIteration):
+        next(stream)
+    assert list(stream) == []
 
     galileo_context.flush()
     payload = mock_traces_client_instance.ingest_traces.call_args[0][0]
